@@ -79,7 +79,7 @@ footer.shell{padding-bottom:86px}
 </section>
 </main>
 <footer class="shell"><button id="abrir-ajuda" type="button" aria-haspopup="dialog" aria-controls="ajuda" aria-label="Precisa de ajuda? Converse com a Vick"><span class="chat-icon" aria-hidden="true">•••</span>Precisa de ajuda?</button><span>IA Colaborativa</span><span>Informativos para empresas</span></footer>
-<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p>Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.</p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
+<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p>Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.</p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><fieldset style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px"><legend>Informativo por WhatsApp</legend><label style="display:flex;align-items:flex-start;gap:8px"><input style="width:auto;margin-top:5px" type="checkbox" name="receber_whatsapp" value="sim">Quero receber também a versão em imagem pelo WhatsApp.</label><div id="numero-whatsapp" hidden><label>WhatsApp com DDD<input name="whatsapp" type="tel" autocomplete="tel" maxlength="24" placeholder="(62) 99999-9999" disabled></label></div></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
 <script>const dialog = document.querySelector("dialog");
 const form = document.querySelector("#profile-form");
 const status = document.querySelector("#status");
@@ -89,6 +89,16 @@ if (new URLSearchParams(location.search).get('retorno') === 'assinatura') {
   notice.textContent='O cadastro é liberado após a confirmação da primeira cobrança pelo Mercado Pago.';
   notice.scrollIntoView();
 }
+const canalWhats = form.elements.receber_whatsapp;
+const telefone = form.elements.whatsapp;
+function atualizarCanal() {
+  document.getElementById('numero-whatsapp').hidden = !canalWhats.checked;
+  telefone.disabled = !canalWhats.checked;
+  telefone.required = canalWhats.checked;
+}
+canalWhats.addEventListener('change', atualizarCanal);
+telefone.addEventListener('input', () => telefone.setCustomValidity(''));
+atualizarCanal();
 let plano;
 for (const button of document.querySelectorAll("[data-plan]")) {
   button.addEventListener("click", () => {
@@ -103,6 +113,15 @@ document.querySelector("#voltar").onclick = () => dialog.close();
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const submit = form.querySelector("[type=submit]");
+  if (canalWhats.checked) {
+    const digits = telefone.value.replace(/\D/g,'');
+    const numero = digits.length <= 11 ? '55' + digits : digits;
+    if (!/^[+0-9 ()-]{10,24}$/.test(telefone.value) || !/^55[1-9][1-9][2-9]\d{7,8}$/.test(numero)) {
+      telefone.setCustomValidity('Informe um WhatsApp brasileiro com DDD.');
+      telefone.reportValidity();
+      return;
+    }
+  }
   submit.disabled = true;
   const profile = Object.fromEntries(new FormData(form));
   profile.cnpj = profile.cnpj.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
