@@ -12,7 +12,9 @@ await pool.query(`CREATE TABLE IF NOT EXISTS perfis (
   regime text NOT NULL, segmento text NOT NULL, plano text NOT NULL
 )`);
 await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
-  ADD COLUMN IF NOT EXISTS pago_em timestamptz;
+  ADD COLUMN IF NOT EXISTS pago_em timestamptz,
+  ADD COLUMN IF NOT EXISTS whatsapp text,
+  ADD COLUMN IF NOT EXISTS whatsapp_opt_in_em timestamptz;
   CREATE UNIQUE INDEX IF NOT EXISTS perfis_pagamento ON perfis(pagamento_id);
   CREATE TABLE IF NOT EXISTS intencoes (
     referencia uuid PRIMARY KEY, assinatura text UNIQUE NOT NULL, ultimo_check timestamptz,
@@ -42,8 +44,8 @@ async function verificar(item) {
         Number(payment.transaction_amount_refunded || 0) > 0 || !payment.date_approved) continue;
     // A única transação remove a intenção e cria o cadastro; notificações repetidas são inofensivas.
     await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil)
-      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em)
-      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3
+      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em)
+      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3,perfil->>'whatsapp',(perfil->>'whatsapp_opt_in_em')::timestamptz
       FROM confirmado ON CONFLICT (pagamento_id) DO NOTHING`,[referencia,String(payment.id),payment.date_approved]);
     return;
   }
@@ -84,12 +86,20 @@ http.createServer(async (req, res) => {
       if (bytes > 8192) return reply(413);
       chunks.push(chunk);
     }
-    const {email,cnpj,uf,regime,segmento,plano} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
+    const {email,cnpj,uf,regime,segmento,plano,whatsapp,receber_whatsapp} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
     if (typeof email !== 'string' || email.length > 254 || !/^\S+@\S+\.\S+$/.test(email) ||
         typeof cnpj !== 'string' || !/^[0-9A-Z]{12}[0-9]{2}$/.test(cnpj) || !estados.includes(uf) ||
         !['Simples Nacional','Lucro Presumido','Lucro Real','MEI','Outro'].includes(regime) ||
         typeof segmento !== 'string' || !segmento.trim() || segmento.length > 150 ||
         !['semanal','mensal','anual'].includes(plano)) return reply(400);
+    const optIn = receber_whatsapp === 'sim';
+    let numero = null;
+    if (optIn) {
+      if (typeof whatsapp !== 'string' || !/^[+0-9 ()-]{10,24}$/.test(whatsapp)) return reply(400);
+      const digits = whatsapp.replace(/\D/g,'');
+      numero = digits.length <= 11 ? '55' + digits : digits;
+      if (!/^55[1-9][1-9][2-9]\d{7,8}$/.test(numero)) return reply(400);
+    }
     if (!token) return reply(503);
     const referencia = randomUUID();
     const [valor,frequency,frequency_type]=planos[plano];
@@ -101,7 +111,7 @@ http.createServer(async (req, res) => {
     const checkout=new URL(sub.init_point);
     if (!sub.id || checkout.protocol!=='https:' || !['www.mercadopago.com.br','www.mercadopago.com'].includes(checkout.hostname)) return reply(503);
     await pool.query('INSERT INTO intencoes(referencia,assinatura,perfil) VALUES($1,$2,$3)',[
-      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano})]);
+      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano,whatsapp:numero,whatsapp_opt_in_em:optIn ? new Date().toISOString() : null})]);
     res.writeHead(201,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify({checkout:checkout.href}));
   } catch (error) { reply(error instanceof SyntaxError ? 400 : 503); }
