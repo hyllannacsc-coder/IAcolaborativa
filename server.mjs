@@ -82,7 +82,7 @@ http.createServer(async (req, res) => {
     res.writeHead(code, {'Content-Type':'application/json', 'Cache-Control':'no-store'});
     res.end(JSON.stringify({saved}));
   };
-  if (req.method === 'GET' && req.url === '/') {
+  if (['GET','HEAD'].includes(req.method) && req.url.split('?')[0] === '/') {
     void conferirPendentes();
     res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
     return res.end(html);
