@@ -15,6 +15,14 @@ await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
   ADD COLUMN IF NOT EXISTS pago_em timestamptz,
   ADD COLUMN IF NOT EXISTS whatsapp text,
   ADD COLUMN IF NOT EXISTS whatsapp_opt_in_em timestamptz;
+  ALTER TABLE perfis ADD COLUMN IF NOT EXISTS token_preferencias uuid NOT NULL DEFAULT gen_random_uuid(),
+    ADD COLUMN IF NOT EXISTS email_descadastrado_em timestamptz;
+  CREATE UNIQUE INDEX IF NOT EXISTS perfis_preferencias ON perfis(token_preferencias);
+  CREATE OR REPLACE VIEW relatorio_assinantes AS
+    SELECT criado_em,email,cnpj,uf,regime,segmento,plano,pago_em,
+      email_descadastrado_em IS NULL AS recebe_email,
+      whatsapp_opt_in_em IS NOT NULL AS recebe_whatsapp
+    FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS perfis_pagamento ON perfis(pagamento_id);
   CREATE TABLE IF NOT EXISTS intencoes (
     referencia uuid PRIMARY KEY, assinatura text UNIQUE NOT NULL, ultimo_check timestamptz,
@@ -75,6 +83,33 @@ http.createServer(async (req, res) => {
     void conferirPendentes();
     res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
     return res.end(html);
+  }
+  const preferencias = /^\/preferencias\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.exec(req.url);
+  if (preferencias && ['GET','POST'].includes(req.method)) {
+    try {
+      let confirmado = false;
+      if (req.method === 'POST') {
+        if (req.headers.origin !== origem) return reply(403);
+        let body = '';
+        for await (const chunk of req) {
+          body += chunk.toString();
+          if (body.length > 256) return reply(413);
+        }
+        const canal = new URLSearchParams(body).get('canal');
+        if (!['email','whatsapp'].includes(canal)) return reply(400);
+        const update = canal === 'email'
+          ? 'UPDATE perfis SET email_descadastrado_em=COALESCE(email_descadastrado_em,now()) WHERE token_preferencias=$1'
+          : 'UPDATE perfis SET whatsapp_opt_in_em=NULL WHERE token_preferencias=$1';
+        const result = await pool.query(update,[preferencias[1]]);
+        if (!result.rowCount) return reply(404);
+        confirmado = true;
+      } else {
+        const result = await pool.query('SELECT 1 FROM perfis WHERE token_preferencias=$1',[preferencias[1]]);
+        if (!result.rowCount) return reply(404);
+      }
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"});
+      return res.end(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preferências | IA Colaborativa</title><main style="max-width:440px;margin:12vh auto;padding:24px;font:17px/1.5 system-ui;color:#32203f"><b>IA Colaborativa</b><h1>Preferências de envio</h1>${confirmado ? '<p>O envio foi interrompido no canal escolhido.</p>' : '<p>Escolha o canal em que deseja parar de receber informativos. Sua assinatura continua ativa.</p>'}<form method="post"><p><button name="canal" value="email">Parar envios por e-mail</button></p><p><button name="canal" value="whatsapp">Parar envios pelo WhatsApp</button></p></form></main></html>`);
+    } catch { return reply(503); }
   }
   if (req.method !== 'POST' || req.url !== '/api/perfil') return reply(404);
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') return reply(415);
