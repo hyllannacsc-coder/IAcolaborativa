@@ -1,5 +1,6 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import pg from 'pg';
 
 const html = await readFile(new URL('./index.html', import.meta.url));
@@ -10,6 +11,58 @@ await pool.query(`CREATE TABLE IF NOT EXISTS perfis (
   email text NOT NULL, cnpj text NOT NULL, uf text NOT NULL,
   regime text NOT NULL, segmento text NOT NULL, plano text NOT NULL
 )`);
+await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
+  ADD COLUMN IF NOT EXISTS pago_em timestamptz;
+  CREATE UNIQUE INDEX IF NOT EXISTS perfis_pagamento ON perfis(pagamento_id);
+  CREATE TABLE IF NOT EXISTS intencoes (
+    referencia uuid PRIMARY KEY, assinatura text UNIQUE NOT NULL, ultimo_check timestamptz,
+    criado_em timestamptz NOT NULL DEFAULT now(), perfil jsonb NOT NULL
+  )`);
+const token = process.env.MP_ACCESS_TOKEN;
+const origem = 'https://ia-colaborativa.onrender.com';
+const planos = { semanal:[12,7,'days'], mensal:[40,1,'months'], anual:[380,12,'months'] };
+async function mercado(path, body) {
+  const response = await fetch('https://api.mercadopago.com' + path, {
+    method:body ? 'POST' : 'GET', signal:AbortSignal.timeout(12000),
+    headers:{Authorization:'Bearer ' + token,'Content-Type':'application/json'},
+    body:body ? JSON.stringify(body) : undefined
+  });
+  if (!response.ok) throw Error('Consulta ao Mercado Pago indisponível');
+  return response.json();
+}
+async function verificar(item) {
+  const {referencia, assinatura, perfil} = item;
+  await pool.query('UPDATE intencoes SET ultimo_check=now() WHERE referencia=$1',[referencia]);
+  const invoices = await mercado('/authorized_payments/search?preapproval_id=' + encodeURIComponent(assinatura));
+  for (const invoice of invoices.results || []) {
+    if (invoice.preapproval_id !== assinatura || invoice.payment?.status !== 'approved' || !invoice.payment.id) continue;
+    const payment = await mercado('/v1/payments/' + encodeURIComponent(invoice.payment.id));
+    if (payment.status !== 'approved' || payment.currency_id !== 'BRL' ||
+        Number(payment.transaction_amount) !== planos[perfil.plano][0] ||
+        Number(payment.transaction_amount_refunded || 0) > 0 || !payment.date_approved) continue;
+    // A única transação remove a intenção e cria o cadastro; notificações repetidas são inofensivas.
+    await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil)
+      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em)
+      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3
+      FROM confirmado ON CONFLICT (pagamento_id) DO NOTHING`,[referencia,String(payment.id),payment.date_approved]);
+    return;
+  }
+}
+let verificando=false;
+async function conferirPendentes() {
+  if (!token || verificando) return;
+  verificando=true;
+  try {
+    const {rows}=await pool.query(`SELECT referencia,assinatura,perfil FROM intencoes
+      WHERE ultimo_check IS NULL OR ultimo_check < now()-interval '5 minutes'
+      ORDER BY ultimo_check NULLS FIRST, criado_em LIMIT 20`);
+    for(const item of rows) {
+      try { await verificar(item); } catch { console.warn('Verificação de cobrança será repetida.'); }
+    }
+  } catch { console.warn('Fila de confirmação indisponível.'); }
+  finally { verificando=false; }
+}
+setInterval(conferirPendentes,60000).unref();
 const estados = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 http.createServer(async (req, res) => {
   const reply = (code, saved = false) => {
@@ -17,6 +70,7 @@ http.createServer(async (req, res) => {
     res.end(JSON.stringify({saved}));
   };
   if (req.method === 'GET' && req.url === '/') {
+    void conferirPendentes();
     res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
     return res.end(html);
   }
@@ -36,8 +90,19 @@ http.createServer(async (req, res) => {
         !['Simples Nacional','Lucro Presumido','Lucro Real','MEI','Outro'].includes(regime) ||
         typeof segmento !== 'string' || !segmento.trim() || segmento.length > 150 ||
         !['semanal','mensal','anual'].includes(plano)) return reply(400);
-    await pool.query('INSERT INTO perfis (email,cnpj,uf,regime,segmento,plano) VALUES ($1,$2,$3,$4,$5,$6)',
-      [email,cnpj,uf,regime,segmento.trim(),plano]);
-    reply(201,true);
+    if (!token) return reply(503);
+    const referencia = randomUUID();
+    const [valor,frequency,frequency_type]=planos[plano];
+    const sub=await mercado('/preapproval',{
+      reason:'IA Colaborativa - ' + plano, external_reference:referencia, payer_email:email,
+      auto_recurring:{frequency,frequency_type,transaction_amount:valor,currency_id:'BRL'},
+      back_url:origem+'/?retorno=assinatura', status:'pending'
+    });
+    const checkout=new URL(sub.init_point);
+    if (!sub.id || checkout.protocol!=='https:' || !['www.mercadopago.com.br','www.mercadopago.com'].includes(checkout.hostname)) return reply(503);
+    await pool.query('INSERT INTO intencoes(referencia,assinatura,perfil) VALUES($1,$2,$3)',[
+      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano})]);
+    res.writeHead(201,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    res.end(JSON.stringify({checkout:checkout.href}));
   } catch (error) { reply(error instanceof SyntaxError ? 400 : 503); }
 }).listen(Number(process.env.PORT || 10000), '0.0.0.0');
