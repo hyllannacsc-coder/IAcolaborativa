@@ -28,6 +28,76 @@ await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
     referencia uuid PRIMARY KEY, assinatura text UNIQUE NOT NULL, ultimo_check timestamptz,
     criado_em timestamptz NOT NULL DEFAULT now(), perfil jsonb NOT NULL
   )`);
+await pool.query(`CREATE TABLE IF NOT EXISTS confirmacoes_email (
+  perfil_id bigint PRIMARY KEY REFERENCES perfis(id),
+  estado text NOT NULL DEFAULT 'pendente',
+  proxima_tentativa timestamptz NOT NULL DEFAULT now(),
+  mensagem_id text
+)`);
+const copiaOculta = 'hyllannacsc@gmail.com';
+function montarMensagem({perfil_id, email, plano}) {
+  // O endereço cadastrado precisa representar exatamente uma caixa postal.
+  if (!/^[^\s,;<>:"\\@()]+@[^\s,;<>:"\\@()]+\.[^\s,;<>:"\\@()]+$/u.test(email)) throw Error('Endereço inválido');
+  const texto = [
+    'Olá!', '',
+    'Confirmamos seu pagamento. Sua assinatura do plano ' + plano + ' da IA Colaborativa está ativa.', '',
+    'O envio dos informativos é programado para todos os dias, às 9h (horário de Brasília). Você receberá por e-mail as atualizações selecionadas para o perfil da sua empresa.', '',
+    'Obrigada por assinar!', 'Equipe IA Colaborativa'
+  ].join('\r\n');
+  const titulo = Buffer.from('Assinatura confirmada | IA Colaborativa').toString('base64');
+  return Buffer.from([
+    'From: IA Colaborativa <' + copiaOculta + '>', 'To: ' + email,
+    'Bcc: ' + copiaOculta, 'Subject: =?UTF-8?B?' + titulo + '?=',
+    'Message-ID: <confirmacao-' + perfil_id + '@ia-colaborativa.onrender.com>',
+    'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64', '',
+    Buffer.from(texto).toString('base64').match(/.{1,76}/g).join('\r\n')
+  ].join('\r\n')).toString('base64url');
+}
+let enviando = false;
+async function enviarConfirmacoes() {
+  const {GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN} = process.env;
+  if (enviando || !GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN) return;
+  enviando = true;
+  try {
+    const {rows} = await pool.query(`SELECT c.perfil_id,p.email,p.plano FROM confirmacoes_email c
+      JOIN perfis p ON p.id=c.perfil_id WHERE c.estado='pendente' AND c.proxima_tentativa<=now()
+      ORDER BY c.perfil_id LIMIT 30`);
+    if (!rows.length) return;
+    const auth = await fetch('https://oauth2.googleapis.com/token', {
+      method:'POST', signal:AbortSignal.timeout(12000),
+      body:new URLSearchParams({client_id:GMAIL_CLIENT_ID,client_secret:GMAIL_CLIENT_SECRET,
+        refresh_token:GMAIL_REFRESH_TOKEN,grant_type:'refresh_token'})
+    });
+    if (!auth.ok) throw Error('Autorização indisponível');
+    const {access_token} = await auth.json();
+    for (const row of rows) {
+      const claim = await pool.query("UPDATE confirmacoes_email SET estado='em_envio' WHERE perfil_id=$1 AND estado='pendente' RETURNING perfil_id",[row.perfil_id]);
+      if (!claim.rowCount) continue;
+      try {
+        const envio = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+          method:'POST',signal:AbortSignal.timeout(15000),
+          headers:{Authorization:'Bearer ' + access_token,'Content-Type':'application/json'},
+          body:JSON.stringify({raw:montarMensagem(row)})
+        });
+        if ([401,403,429].includes(envio.status)) {
+          await pool.query("UPDATE confirmacoes_email SET estado='pendente',proxima_tentativa=now()+interval '5 minutes' WHERE perfil_id=$1",[row.perfil_id]);
+          break;
+        }
+        if (!envio.ok) throw Error('Envio não confirmado');
+        const {id} = await envio.json();
+        if (!id) throw Error('Envio sem comprovante');
+        await pool.query("UPDATE confirmacoes_email SET estado='enviado',mensagem_id=$2 WHERE perfil_id=$1",[row.perfil_id,id]);
+      } catch {
+        // Em caso de resposta incerta, conferir o Message-ID nos enviados antes de repetir.
+        await pool.query("UPDATE confirmacoes_email SET estado='revisar' WHERE perfil_id=$1",[row.perfil_id]);
+        console.warn('Confirmação de assinatura requer conferência',row.perfil_id);
+      }
+    }
+  } catch { console.warn('Fila de e-mails de confirmação indisponível.'); }
+  finally { enviando = false; }
+}
+setInterval(enviarConfirmacoes,60000).unref();
 const token = process.env.MP_ACCESS_TOKEN?.trim() || process.env.IACOLABORATIVA?.trim();
 const origem = 'https://ia-colaborativa.onrender.com';
 const planos = { semanal:[12,7,'days'], mensal:[40,1,'months'], anual:[380,12,'months'] };
@@ -54,10 +124,12 @@ async function verificar(item) {
         Number(payment.transaction_amount) !== planos[perfil.plano][0] ||
         Number(payment.transaction_amount_refunded || 0) > 0 || !payment.date_approved) continue;
     // A única transação remove a intenção e cria o cadastro; notificações repetidas são inofensivas.
-    await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil)
+    await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil), cadastrado AS (
       INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em)
       SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3,perfil->>'whatsapp',(perfil->>'whatsapp_opt_in_em')::timestamptz
-      FROM confirmado ON CONFLICT (pagamento_id) DO NOTHING`,[referencia,String(payment.id),payment.date_approved]);
+      FROM confirmado ON CONFLICT (pagamento_id) DO NOTHING RETURNING id)
+      INSERT INTO confirmacoes_email(perfil_id) SELECT id FROM cadastrado`,[referencia,String(payment.id),payment.date_approved]);
+    void enviarConfirmacoes();
     return;
   }
 }
