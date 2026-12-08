@@ -28,7 +28,7 @@ await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
     referencia uuid PRIMARY KEY, assinatura text UNIQUE NOT NULL, ultimo_check timestamptz,
     criado_em timestamptz NOT NULL DEFAULT now(), perfil jsonb NOT NULL
   )`);
-const token = process.env.MP_ACCESS_TOKEN;
+const token = process.env.MP_ACCESS_TOKEN?.trim() || process.env.IACOLABORATIVA?.trim();
 const origem = 'https://ia-colaborativa.onrender.com';
 const planos = { semanal:[12,7,'days'], mensal:[40,1,'months'], anual:[380,12,'months'] };
 async function mercado(path, body) {
@@ -37,7 +37,10 @@ async function mercado(path, body) {
     headers:{Authorization:'Bearer ' + token,'Content-Type':'application/json'},
     body:body ? JSON.stringify(body) : undefined
   });
-  if (!response.ok) throw Error('Consulta ao Mercado Pago indisponível');
+  if (!response.ok) {
+    console.warn('Mercado Pago: HTTP', response.status, body ? 'ao iniciar assinatura' : 'ao consultar cobrança');
+    throw Error('Consulta ao Mercado Pago indisponível');
+  }
   return response.json();
 }
 async function verificar(item) {
