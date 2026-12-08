@@ -1,0 +1,11 @@
+{
+  "name": "ia-colaborativa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}
