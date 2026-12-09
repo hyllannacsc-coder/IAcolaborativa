@@ -68,8 +68,8 @@ async function enviarConfirmacoes() {
     if (!rows.length) return;
     const auth = await fetch('https://oauth2.googleapis.com/token', {
       method:'POST', signal:AbortSignal.timeout(12000),
-      body:new URLSearchParams({client_id:GMAIL_CLIENT_ID,client_secret:GMAIL_CLIENT_SECRET,
-        refresh_token:GMAIL_REFRESH_TOKEN,grant_type:'refresh_token'})
+      body:new URLSearchParams({client_id:GMAIL_CLIENT_ID?.trim(),client_secret:GMAIL_CLIENT_SECRET?.trim(),
+        refresh_token:GMAIL_REFRESH_TOKEN?.trim(),grant_type:'refresh_token'})
     });
     if (!auth.ok) throw Error('Autorização indisponível');
     const {access_token} = await auth.json();
@@ -114,11 +114,13 @@ async function testarGmail() {
     const {GMAIL_CLIENT_ID,GMAIL_CLIENT_SECRET,GMAIL_REFRESH_TOKEN} = process.env;
     const auth = await fetch('https://oauth2.googleapis.com/token',{
       method:'POST',signal:AbortSignal.timeout(12000),
-      body:new URLSearchParams({client_id:GMAIL_CLIENT_ID,client_secret:GMAIL_CLIENT_SECRET,
-        refresh_token:GMAIL_REFRESH_TOKEN,grant_type:'refresh_token'})
+      body:new URLSearchParams({client_id:GMAIL_CLIENT_ID?.trim(),client_secret:GMAIL_CLIENT_SECRET?.trim(),
+        refresh_token:GMAIL_REFRESH_TOKEN?.trim(),grant_type:'refresh_token'})
     });
     if (!auth.ok) {
-      console.warn('TESTE_GMAIL autorizacao HTTP',auth.status);
+      const erro = (await auth.json().catch(()=>({}))).error;
+      const conhecidos = ['invalid_grant','invalid_client','invalid_request','unauthorized_client','unsupported_grant_type','invalid_scope'];
+      console.warn('TESTE_GMAIL autorizacao HTTP',auth.status, conhecidos.includes(erro) ? erro : 'outro');
       await pool.query("UPDATE testes_gmail SET estado='falha_autorizacao' WHERE referencia=$1",[teste]);
       return;
     }
