@@ -100,6 +100,57 @@ async function enviarConfirmacoes() {
   finally { enviando = false; }
 }
 setInterval(enviarConfirmacoes,60000).unref();
+
+async function testarGmail() {
+  const teste = process.env.IA_TESTE_GMAIL;
+  if (!teste || !/^[a-zA-Z0-9_-]{1,60}$/.test(teste)) return;
+  try {
+    await pool.query(`CREATE TABLE IF NOT EXISTS testes_gmail (
+      referencia text PRIMARY KEY, estado text NOT NULL DEFAULT 'iniciado',
+      criado_em timestamptz DEFAULT now(), mensagem_id text
+    )`);
+    const claim = await pool.query("INSERT INTO testes_gmail(referencia) VALUES($1) ON CONFLICT DO NOTHING RETURNING referencia",[teste]);
+    if (!claim.rowCount) return;
+    const {GMAIL_CLIENT_ID,GMAIL_CLIENT_SECRET,GMAIL_REFRESH_TOKEN} = process.env;
+    const auth = await fetch('https://oauth2.googleapis.com/token',{
+      method:'POST',signal:AbortSignal.timeout(12000),
+      body:new URLSearchParams({client_id:GMAIL_CLIENT_ID,client_secret:GMAIL_CLIENT_SECRET,
+        refresh_token:GMAIL_REFRESH_TOKEN,grant_type:'refresh_token'})
+    });
+    if (!auth.ok) {
+      console.warn('TESTE_GMAIL autorizacao HTTP',auth.status);
+      await pool.query("UPDATE testes_gmail SET estado='falha_autorizacao' WHERE referencia=$1",[teste]);
+      return;
+    }
+    const {access_token} = await auth.json();
+    if (!access_token) throw Error('token ausente');
+    const assunto = Buffer.from('TESTE | Boas-vindas IA Colaborativa').toString('base64');
+    const corpo = Buffer.from('Olá, Hy!\r\n\r\nEste é um teste do envio automático da IA Colaborativa pelo servidor. Nenhum pagamento foi realizado e nenhuma assinatura foi criada.\r\n\r\nModelo de boas-vindas: após a confirmação da primeira cobrança, o assinante recebe a confirmação do plano e a informação de que os informativos são programados diariamente às 9h (horário de Brasília).\r\n\r\nEquipe IA Colaborativa').toString('base64').match(/.{1,76}/g).join('\r\n');
+    const raw = Buffer.from(['From: IA Colaborativa <'+copiaOculta+'>','To: '+copiaOculta,'Subject: =?UTF-8?B?'+assunto+'?=','Message-ID: <teste-'+teste+'@ia-colaborativa.onrender.com>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',corpo].join('\r\n')).toString('base64url');
+    const envio = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{
+      method:'POST',signal:AbortSignal.timeout(15000),
+      headers:{Authorization:'Bearer '+access_token,'Content-Type':'application/json'},
+      body:JSON.stringify({raw})
+    });
+    if (!envio.ok) {
+      console.warn('TESTE_GMAIL envio HTTP',envio.status);
+      await pool.query("UPDATE testes_gmail SET estado='falha_envio' WHERE referencia=$1",[teste]);
+      return;
+    }
+    const {id} = await envio.json();
+    if (!id) throw Error('comprovante ausente');
+    await pool.query("UPDATE testes_gmail SET estado='enviado',mensagem_id=$2 WHERE referencia=$1",[teste,id]);
+    console.info('TESTE_GMAIL enviado com sucesso');
+    const {rows} = await pool.query(`SELECT (SELECT count(*) FROM intencoes) AS intencoes,
+      (SELECT count(*) FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL) AS pagos,
+      (SELECT count(*) FROM confirmacoes_email WHERE estado='pendente') AS pendentes,
+      (SELECT count(*) FROM confirmacoes_email WHERE estado='enviado') AS enviados,
+      (SELECT count(*) FROM confirmacoes_email WHERE estado IN ('em_envio','revisar')) AS revisar`);
+    console.info('TESTE_GMAIL totais',JSON.stringify(rows[0]));
+  } catch { console.warn('TESTE_GMAIL inconclusivo; conferir antes de repetir'); }
+}
+void testarGmail();
+
 const token = process.env.MP_ACCESS_TOKEN?.trim() || process.env.IACOLABORATIVA?.trim();
 const origem = 'https://ia-colaborativa.onrender.com';
 const planos = { semanal:[12,7,'days'], mensal:[40,1,'months'], anual:[380,12,'months'] };
