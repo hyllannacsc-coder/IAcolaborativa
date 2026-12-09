@@ -19,6 +19,20 @@ await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
   ADD COLUMN IF NOT EXISTS whatsapp_opt_in_em timestamptz;
   ALTER TABLE perfis ADD COLUMN IF NOT EXISTS token_preferencias uuid NOT NULL DEFAULT gen_random_uuid(),
     ADD COLUMN IF NOT EXISTS email_descadastrado_em timestamptz;
+  ALTER TABLE perfis ADD COLUMN IF NOT EXISTS assinatura_mp_id text,
+    ADD COLUMN IF NOT EXISTS assinatura_estado text,
+    ADD COLUMN IF NOT EXISTS assinatura_verificada_em timestamptz,
+    ADD COLUMN IF NOT EXISTS assinatura_tentativa_em timestamptz,
+    ADD COLUMN IF NOT EXISTS assinatura_paga_ate timestamptz;
+  CREATE OR REPLACE VIEW informativos_elegibilidade AS
+    SELECT criado_em,email,cnpj,uf,regime,segmento,plano,pago_em,
+      email_descadastrado_em IS NULL AS recebe_email,
+      whatsapp_opt_in_em IS NOT NULL AS recebe_whatsapp,
+      token_preferencias::text AS preferencia,
+      assinatura_estado,assinatura_verificada_em,assinatura_paga_ate,
+      COALESCE(assinatura_estado='ativa' AND assinatura_verificada_em >= now()-interval '20 minutes'
+        AND now()<assinatura_paga_ate,false) AS vigente
+    FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS perfis_preferencias ON perfis(token_preferencias);
   CREATE OR REPLACE VIEW relatorio_assinantes AS
     SELECT criado_em,email,cnpj,uf,regime,segmento,plano,pago_em,
@@ -180,10 +194,10 @@ async function verificar(item) {
         Number(payment.transaction_amount_refunded || 0) > 0 || !payment.date_approved) continue;
     // A única transação remove a intenção e cria o cadastro; notificações repetidas são inofensivas.
     await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil), cadastrado AS (
-      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em)
-      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3,perfil->>'whatsapp',(perfil->>'whatsapp_opt_in_em')::timestamptz
+      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em,assinatura_mp_id)
+      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3,perfil->>'whatsapp',(perfil->>'whatsapp_opt_in_em')::timestamptz,$4
       FROM confirmado ON CONFLICT (pagamento_id) DO NOTHING RETURNING id)
-      INSERT INTO confirmacoes_email(perfil_id) SELECT id FROM cadastrado`,[referencia,String(payment.id),payment.date_approved]);
+      INSERT INTO confirmacoes_email(perfil_id) SELECT id FROM cadastrado`,[referencia,String(payment.id),payment.date_approved,assinatura]);
     void enviarConfirmacoes();
     return;
   }
@@ -203,6 +217,72 @@ async function conferirPendentes() {
   finally { verificando=false; }
 }
 setInterval(conferirPendentes,60000).unref();
+
+function fimDaCobertura(valor,plano){
+ const d=new Date(valor), regra=Object.hasOwn(planos,plano)?planos[plano]:null;
+ if(!regra || !valor || !Number.isFinite(d.getTime())) return null;
+ if(regra[2]==='days') d.setUTCDate(d.getUTCDate()+regra[1]);
+ else {
+  const dia=d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()+regra[1]);
+  d.setUTCDate(Math.min(dia,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));
+ }
+ return d;
+}
+function pagamentoValido(pay,id,plano){
+ return String(pay?.id)===String(id) && pay.status==='approved' && pay.currency_id==='BRL' &&
+  Number(pay.transaction_amount)===planos[plano][0] && Number(pay.transaction_amount_refunded??0)===0 &&
+  Number.isFinite(Date.parse(pay.date_approved)) && Date.parse(pay.date_approved)<=Date.now();
+}
+async function estadoDaAssinatura(row){
+ const firstId=String(row.pagamento_id);
+ if(!/^\d+$/.test(firstId)||!Object.hasOwn(planos,row.plano)) return ['inconclusiva',null,null];
+ let id=row.assinatura_mp_id||null;
+ if(!id){
+  const f=await mercado('/authorized_payments/search?payment_id='+encodeURIComponent(firstId));
+  const ids=[...new Set((f.results||[]).filter(x=>String(x.payment?.id)===firstId&&typeof x.preapproval_id==='string').map(x=>x.preapproval_id))];
+  if(ids.length!==1)return ['inconclusiva',null,null];
+  [id]=ids;
+ }
+ if(!/^[a-zA-Z0-9_-]{10,100}$/.test(id)) return ['inconclusiva',null,null];
+ const sub=await mercado('/preapproval/'+encodeURIComponent(id));
+ if(String(sub.id)!==id) return ['inconclusiva',null,null];
+ if(['cancelled','canceled','paused','pending'].includes(sub.status))return [sub.status,null,id];
+ if(sub.status!=='authorized') return ['inconclusiva',null,id];
+ async function aprova(pid){
+  const pay=await mercado('/v1/payments/'+encodeURIComponent(pid));
+  return pagamentoValido(pay,pid,row.plano)?fimDaCobertura(pay.date_approved,row.plano):null;
+ }
+ const firstEnd=await aprova(firstId);
+ if(firstEnd && firstEnd>Date.now())return ['ativa',firstEnd,id];
+ const f=await mercado('/authorized_payments/search?preapproval_id='+encodeURIComponent(id)+'&limit=25');
+ const candidatas=(f.results||[]).filter(x=>x.preapproval_id===id&&x.payment?.status==='approved'&&/^\d+$/.test(String(x.payment.id))&&String(x.payment.id)!==firstId)
+  .sort((a,b)=>(Date.parse(b.debit_date??b.date_created)||0)-(Date.parse(a.debit_date??a.date_created)||0));
+ for(const x of candidatas.slice(0,5)){const fim=await aprova(x.payment.id);if(fim&&fim>Date.now())return ['ativa',fim,id];}
+ return ['sem_pagamento_vigente',null,id];
+}
+let consultandoVigencia=false;
+async function atualizarVigencias(){
+ if(!token||consultandoVigencia)return;
+ consultandoVigencia=true;
+ try {
+  const {rows}=await pool.query("SELECT id,plano,pagamento_id,assinatura_mp_id FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL AND (assinatura_tentativa_em IS NULL OR assinatura_tentativa_em < now()-interval '5 minutes') ORDER BY assinatura_tentativa_em NULLS FIRST,id LIMIT 8");
+  for(const row of rows){
+   await pool.query('UPDATE perfis SET assinatura_tentativa_em=now() WHERE id=$1',[row.id]);
+   try{
+    const [estado,ate,id]=await estadoDaAssinatura(row);
+    await pool.query("UPDATE perfis SET assinatura_estado=$2,assinatura_paga_ate=$3,assinatura_mp_id=COALESCE($4,assinatura_mp_id),assinatura_verificada_em=now() WHERE id=$1",[row.id,estado,ate,id]);
+   }catch{
+    await pool.query("UPDATE perfis SET assinatura_estado='inconclusiva',assinatura_verificada_em=NULL WHERE id=$1",[row.id]);
+    console.warn('Vigência: consulta incompleta; envio deve aguardar.');
+   }
+  }
+ }catch{console.warn('Vigência: fila indisponível.');}
+ finally{consultandoVigencia=false;}
+}
+setInterval(atualizarVigencias,60000).unref();
+void atualizarVigencias();
+
 const estados = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 http.createServer(async (req, res) => {
   const reply = (code, saved = false) => {
@@ -217,6 +297,7 @@ http.createServer(async (req, res) => {
   }
   if (['GET','HEAD'].includes(req.method) && req.url.split('?')[0] === '/') {
     void conferirPendentes();
+    void atualizarVigencias();
     res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
     return res.end(html);
   }
