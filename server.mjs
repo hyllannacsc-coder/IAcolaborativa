@@ -27,13 +27,17 @@ await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
     ADD COLUMN IF NOT EXISTS assinatura_paga_ate timestamptz;
   CREATE OR REPLACE VIEW informativos_elegibilidade AS
     SELECT criado_em,email,cnpj,uf,regime,segmento,plano,pago_em,
-      email_descadastrado_em IS NULL AS recebe_email,
-      whatsapp_opt_in_em IS NOT NULL AS recebe_whatsapp,
+      vigente AND email_descadastrado_em IS NULL AS recebe_email,
+      vigente AND plano IN ('semanal_whatsapp','mensal_whatsapp','anual_whatsapp')
+        AND whatsapp_opt_in_em IS NOT NULL AND whatsapp IS NOT NULL AS recebe_whatsapp,
       token_preferencias::text AS preferencia,
-      assinatura_estado,assinatura_verificada_em,assinatura_paga_ate,
-      COALESCE(assinatura_estado='ativa' AND assinatura_verificada_em >= now()-interval '20 minutes'
+      assinatura_estado,assinatura_verificada_em,assinatura_paga_ate,vigente
+    FROM (
+      SELECT p.*, COALESCE(assinatura_estado='ativa'
+        AND assinatura_verificada_em BETWEEN now()-interval '5 minutes' AND now()
         AND now()<assinatura_paga_ate,false) AS vigente
-    FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL;
+      FROM perfis p WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL
+    ) AS assinaturas;
   CREATE UNIQUE INDEX IF NOT EXISTS perfis_preferencias ON perfis(token_preferencias);
   CREATE OR REPLACE VIEW relatorio_assinantes AS
     SELECT criado_em,email,cnpj,uf,regime,segmento,plano,pago_em,
@@ -57,7 +61,7 @@ function montarMensagem({perfil_id, email, plano}) {
   if (!/^[^\s,;<>:"\\@()]+@[^\s,;<>:"\\@()]+\.[^\s,;<>:"\\@()]+$/u.test(email)) throw Error('Endereço inválido');
   const texto = [
     'Olá!', '',
-    'Confirmamos seu pagamento. Sua assinatura do plano ' + plano + ' da IA Colaborativa está ativa.', '',
+    'Confirmamos seu pagamento. Sua assinatura do plano ' + plano.replace('_whatsapp',' + WhatsApp') + ' da IA Colaborativa está ativa.', '',
     'O envio dos informativos é programado para todos os dias, às 9h (horário de Brasília). Você receberá por e-mail as atualizações selecionadas para o perfil da sua empresa.', '',
     'Obrigada por assinar!', 'Equipe IA Colaborativa'
   ].join('\r\n');
@@ -170,7 +174,10 @@ void testarGmail();
 
 const token = process.env.MP_ACCESS_TOKEN?.trim() || process.env.IACOLABORATIVA?.trim();
 const origem = 'https://ia-colaborativa.onrender.com';
-const planos = { semanal:[12,7,'days'], mensal:[40,1,'months'], anual:[380,12,'months'] };
+const planos = { semanal:[12,7,'days'], mensal:[40,1,'months'], anual:[380,12,'months'],
+  semanal_whatsapp:[14.92,7,'days'], mensal_whatsapp:[52.65,1,'months'], anual_whatsapp:[531.80,12,'months'] };
+// Keep sales closed until the production sender and delivery workflow are verified.
+const vendasWhatsAppAtivas = false;
 async function mercado(path, body) {
   const response = await fetch('https://api.mercadopago.com' + path, {
     method:body ? 'POST' : 'GET', signal:AbortSignal.timeout(12000),
@@ -248,11 +255,15 @@ async function estadoDaAssinatura(row){
  if(!/^[a-zA-Z0-9_-]{10,100}$/.test(id)) return ['inconclusiva',null,null];
  const sub=await mercado('/preapproval/'+encodeURIComponent(id));
  if(String(sub.id)!==id) return ['inconclusiva',null,null];
- if(['cancelled','canceled','paused','pending'].includes(sub.status))return [sub.status,null,id];
+ if(['cancelled','canceled','paused','pending','expired'].includes(sub.status))return [sub.status,null,id];
+ if(sub.auto_recurring?.end_date && !(Date.parse(sub.auto_recurring.end_date)>Date.now())) return ['expired',null,id];
  if(sub.status!=='authorized') return ['inconclusiva',null,id];
  async function aprova(pid){
   const pay=await mercado('/v1/payments/'+encodeURIComponent(pid));
-  return pagamentoValido(pay,pid,row.plano)?fimDaCobertura(pay.date_approved,row.plano):null;
+  if(!pagamentoValido(pay,pid,row.plano))return null;
+  const fim=fimDaCobertura(pay.date_approved,row.plano);
+  const limite=sub.auto_recurring?.end_date;
+  return fim && limite && Date.parse(limite)<fim.getTime()?new Date(limite):fim;
  }
  const firstEnd=await aprova(firstId);
  if(firstEnd && firstEnd>Date.now())return ['ativa',firstEnd,id];
@@ -267,7 +278,7 @@ async function atualizarVigencias(){
  if(!token||consultandoVigencia)return;
  consultandoVigencia=true;
  try {
-  const {rows}=await pool.query("SELECT id,plano,pagamento_id,assinatura_mp_id FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL AND (assinatura_tentativa_em IS NULL OR assinatura_tentativa_em < now()-interval '5 minutes') ORDER BY assinatura_tentativa_em NULLS FIRST,id LIMIT 8");
+  const {rows}=await pool.query("SELECT id,plano,pagamento_id,assinatura_mp_id FROM perfis WHERE pagamento_id IS NOT NULL AND pago_em IS NOT NULL AND (assinatura_tentativa_em IS NULL OR assinatura_tentativa_em < now()-interval '3 minutes') ORDER BY assinatura_tentativa_em NULLS FIRST,id LIMIT 8");
   for(const row of rows){
    await pool.query('UPDATE perfis SET assinatura_tentativa_em=now() WHERE id=$1',[row.id]);
    try{
@@ -339,13 +350,16 @@ http.createServer(async (req, res) => {
       if (bytes > 8192) return reply(413);
       chunks.push(chunk);
     }
-    const {email,cnpj,uf,regime,segmento,plano,whatsapp,receber_whatsapp,canal} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
+    const {email,cnpj,uf,regime,segmento,plano:periodo,whatsapp,receber_whatsapp,canal='email'} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
     if (typeof email !== 'string' || email.length > 254 || !/^\S+@\S+\.\S+$/.test(email) ||
         typeof cnpj !== 'string' || !/^[0-9A-Z]{12}[0-9]{2}$/.test(cnpj) || !estados.includes(uf) ||
         !['Simples Nacional','Lucro Presumido','Lucro Real','MEI','Outro'].includes(regime) ||
         typeof segmento !== 'string' || !segmento.trim() || segmento.length > 150 ||
-        !['semanal','mensal','anual'].includes(plano)) return reply(400);
-    const optIn = receber_whatsapp === 'sim';
+        !['semanal','mensal','anual'].includes(periodo) || !['email','interesse','whatsapp'].includes(canal)) return reply(400);
+    const optIn = canal === 'whatsapp';
+    if ((optIn || receber_whatsapp === 'sim') && !vendasWhatsAppAtivas) return reply(409);
+    if (optIn !== (receber_whatsapp === 'sim')) return reply(400);
+    const plano = optIn ? periodo+'_whatsapp' : periodo;
     let numero = null;
     if (optIn) {
       if (typeof whatsapp !== 'string' || !/^[+0-9 ()-]{10,24}$/.test(whatsapp)) return reply(400);
@@ -357,7 +371,7 @@ http.createServer(async (req, res) => {
     const referencia = randomUUID();
     const [valor,frequency,frequency_type]=planos[plano];
     const sub=await mercado('/preapproval',{
-      reason:'IA Colaborativa - ' + plano, external_reference:referencia, payer_email:email,
+      reason:'IA Colaborativa - ' + periodo + (optIn ? ' + WhatsApp' : ''), external_reference:referencia, payer_email:email,
       auto_recurring:{frequency,frequency_type,transaction_amount:valor,currency_id:'BRL'},
       back_url:origem+'/?retorno=assinatura', status:'pending'
     });
