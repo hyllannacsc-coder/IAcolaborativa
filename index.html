@@ -31,7 +31,14 @@ body{font-family:var(--body)}
 .price{font-variant-numeric:tabular-nums;font-weight:800}
 
 dialog label{display:grid;gap:4px;font-weight:650;margin:12px 0}dialog input,dialog select{padding:10px;border:1px solid #ac9aba;border-radius:8px;font:inherit;min-width:0}dialog .button{margin:4px 0}
-.wa-offer{margin-top:16px;padding:24px;border-radius:22px;border:1px solid #d6bceb;background:#faf6ff;display:flex;align-items:center;gap:24px;justify-content:space-between}.wa-offer strong{font-size:1.2rem}.wa-offer span{display:inline-block;padding:3px 10px;border-radius:22px;background:#ead7ff;color:#532377;font-size:.8rem;font-weight:700}.wa-offer p{margin:8px 0 0;max-width:67ch}.wa-choice{border-top:1px solid #cdb6dd;margin-top:22px;padding-top:18px}.wa-choice span{display:inline-block;font-size:.78rem;color:#642585;font-weight:700}.wa-choice p{font-size:.9rem;margin:0 0 12px}.wa-choice .button{width:100%}.wa-choice b{display:block;white-space:nowrap;font-size:1.7rem;margin-bottom:12px}.wa-choice small{font-size:1rem}.wa-offer button{white-space:nowrap}#channels label{display:flex;align-items:baseline;gap:8px}#profile-form #channels input{width:auto;accent-color:#66318d}#interest-note{font-size:.93rem;color:#56336c}@media(max-width:790px){.wa-offer{display:block;padding:18px}.wa-offer b{margin-top:14px}}
+.combo{margin:auto 0 16px;border-top:1px solid #cbb5db;padding-top:14px;font-size:.95rem}
+.combo div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.combo b{white-space:nowrap}.combo div+div{margin-top:8px;color:#502170;font-weight:700}
+.plan .button{margin-top:0;width:100%}
+#profile-form #channels input{width:auto;accent-color:#66318d}
+#channels label{display:flex;align-items:baseline;gap:8px}
+#channels output{display:block;font-weight:700;margin:12px 0 2px;color:#56336c}
+#channels small{font-size:.9rem}
 </style>
 
 <style>
@@ -70,22 +77,19 @@ footer.shell{padding-bottom:86px}
 <article><h3>Contábil</h3><p>Atualizações sobre normas e procedimentos contábeis relevantes para o seu segmento.</p></article>
 </div>
 </div></section>
-<section id="planos" class="shell section"><h2>Escolha seu plano</h2><p>Os três planos incluem informativos por e-mail, com foco no perfil da sua empresa. Escolha a frequência de pagamento e indique se também quer receber a versão em imagem pelo WhatsApp.</p>
+<section id="planos" class="shell section"><h2>Escolha seu plano</h2><p>Os três planos incluem informativos por e-mail, com foco no perfil da sua empresa. Confira o adicional por período para receber a versão em imagem pelo WhatsApp.</p>
 <div class="plans">
-<article class="plan"><h3>Semanal</h3><p class="price">R$ 12 <small>/ semana</small></p><p>Para começar com uma semana de acesso.</p><button type="button" class="button quiet" data-plan="semanal">Assinar só e-mail</button>
-<div class="wa-choice"><strong>E-mail + WhatsApp</strong><b>R$ 14,92 <small>/ semana</small></b><p>Adicional de R$ 2,92/semana</p><button type="button" class="button quiet" data-plan="semanal" data-interest="sim">Tenho interesse</button></div></article>
-<article class="plan"><h3>Mensal</h3><p class="price">R$ 40 <small>/ mês</small></p><p>Receba seu informativo todos os dias, durante o mês inteiro.</p><button type="button" class="button quiet" data-plan="mensal">Assinar só e-mail</button>
-<div class="wa-choice"><strong>E-mail + WhatsApp</strong><b>R$ 52,65 <small>/ mês</small></b><p>Adicional de R$ 12,65/mês</p><button type="button" class="button quiet" data-plan="mensal" data-interest="sim">Tenho interesse</button></div></article>
-<article class="plan annual"><h3>Anual</h3><p class="price">R$ 380 <small>/ ano</small></p><p>Economize R$ 100 em relação a 12 mensalidades.</p><button type="button" class="button" data-plan="anual">Assinar só e-mail</button>
-<div class="wa-choice"><strong>E-mail + WhatsApp</strong><b>R$ 531,80 <small>/ ano</small></b><p>Adicional de R$ 151,80/ano</p><button type="button" class="button quiet" data-plan="anual" data-interest="sim">Tenho interesse</button></div></article>
+<article class="plan"><h3>Semanal</h3><p class="price">R$ 12 <small>/ semana</small></p><p>Para começar com uma semana de acesso.</p><div class="combo"><div>WhatsApp <b>+ R$ 2,92</b></div><div>E-mail + WhatsApp <b>R$ 14,92</b></div></div><button type="button" class="button" data-plan="semanal">Escolher plano</button></article>
+<article class="plan"><h3>Mensal</h3><p class="price">R$ 40 <small>/ mês</small></p><p>Receba seu informativo todos os dias, durante o mês inteiro.</p><div class="combo"><div>WhatsApp <b>+ R$ 12,65</b></div><div>E-mail + WhatsApp <b>R$ 52,65</b></div></div><button type="button" class="button" data-plan="mensal">Escolher plano</button></article>
+<article class="plan annual"><h3>Anual</h3><p class="price">R$ 380 <small>/ ano</small></p><p>Economize R$ 100 em relação a 12 mensalidades.</p><div class="combo"><div>WhatsApp <b>+ R$ 151,80</b></div><div>E-mail + WhatsApp <b>R$ 531,80</b></div></div><button type="button" class="button" data-plan="anual">Escolher plano</button></article>
 </div>
-<aside class="wa-offer"><div><strong>Como funciona a opção com WhatsApp?</strong><p>Hoje você assina apenas o e-mail. Se escolher a opção com WhatsApp, registraremos seu interesse. Quando o envio em imagem estiver disponível, você decide se quer contratar o adicional. Não haverá cobrança automática do adicional.</p></div></aside>
+
 <p id="payment-note" class="payment-note" hidden></p>
 <noscript>Ative o JavaScript para acessar os botões de assinatura.</noscript>
 </section>
 </main>
 <footer class="shell"><button id="abrir-ajuda" type="button" aria-haspopup="dialog" aria-controls="ajuda" aria-label="Precisa de ajuda? Converse com a Vick"><span class="chat-icon" aria-hidden="true">•••</span>Precisa de ajuda?</button><span>IA Colaborativa</span><span>Informativos para empresas</span><small style="color:#59525f;font-size:12px;line-height:1.4">Operada por 60.136.733 HYLLANNA CECILYA DA SILVA CARDOSO</small></footer>
-<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p>Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.</p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><fieldset id="channels" style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px" hidden><legend>Como prefere receber?</legend><label><input type="radio" name="canal" value="email" checked><span id="mail-label"></span></label><label><input type="radio" name="canal" value="interesse"><span id="wa-label"></span></label><p id="interest-note" hidden></p></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
+<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p>Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.</p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><fieldset id="channels" style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px" hidden><legend>Opções de recebimento</legend><label><input type="radio" name="canal" value="email" checked><span id="mail-label"></span></label><label><input type="radio" name="canal" value="interesse"><span id="wa-label"></span></label><output id="combo-total" hidden></output><small id="billing-info" hidden>Cobrança atual somente pelo e-mail. WhatsApp ainda não ativo.</small></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
 <script>const dialog = document.querySelector("dialog");
 const form = document.querySelector("#profile-form");
 const status = document.querySelector("#status");
@@ -99,9 +103,15 @@ const prices={"semanal":{"base":"R$ 12,00/semana","extra":"R$ 2,92/semana","tota
 let plano;
 const channels=document.getElementById('channels');
 function atualizarCanal(){
+  const price=prices[plano];
   const interesse=form.elements.canal.value==='interesse';
-  document.getElementById('interest-note').hidden=!interesse;
-  form.querySelector('[type=submit]').textContent=interesse?'Assinar só o e-mail por '+prices[plano].base:'Continuar para o Mercado Pago';
+  const total=document.getElementById('combo-total');
+  total.hidden=!interesse;
+  total.style.display=interesse?'block':'none';
+  total.textContent=interesse?'Total com WhatsApp · '+price.total:'';
+  document.getElementById('billing-info').hidden=!interesse;
+  document.getElementById('resumo-preco').textContent='E-mail · '+price.base;
+  form.querySelector('[type=submit]').textContent='Assinar e-mail por '+price.base;
 }
 channels.addEventListener('change',atualizarCanal);
 for (const button of document.querySelectorAll("[data-plan]")) {
@@ -112,11 +122,9 @@ for (const button of document.querySelectorAll("[data-plan]")) {
     channels.hidden=false;
     const price=prices[plano];
     document.getElementById('mail-label').textContent='Somente e-mail · '+price.base;
-    document.getElementById('wa-label').textContent='E-mail + WhatsApp · '+price.total;
-    document.getElementById('interest-note').textContent='Hoje você assina só o e-mail por '+price.base+'. Após o pagamento, registraremos seu interesse. O adicional de '+price.extra+' depende de nova confirmação.';
-    form.elements.canal.value=button.dataset.interest==='sim'?'interesse':'email';
+    document.getElementById('wa-label').textContent='E-mail + WhatsApp (+ '+price.extra+')';
+    form.elements.canal.value='email';
     atualizarCanal();
-    document.getElementById("resumo-preco").textContent = 'E-mail · '+document.querySelector('.plan [data-plan="'+plano+'"]').closest('.plan').querySelector('.price').textContent;
     dialog.showModal();
   });
 }
@@ -155,7 +163,7 @@ const questionForm = document.getElementById("pergunta-form");
 const helpLog = document.getElementById("conversa");
 const helpStatus = document.getElementById("aviso-ia");
 const modelOptions = {expectedInputs:[{type:"text",languages:["pt"]}], expectedOutputs:[{type:"text",languages:["pt"]}]};
-const plansAnswer = "O semanal custa R$ 12 por semana, o mensal R$ 40 por mês e o anual R$ 380 por ano. Todos incluem informativos por e-mail. Com WhatsApp, os totais previstos são R$ 14,92 por semana, R$ 52,65 por mês ou R$ 531,80 por ano. Por enquanto, você pode registrar interesse e assinar só o e-mail, sem cobrança do adicional.";
+const plansAnswer = "O semanal custa R$ 12 por semana, o mensal R$ 40 por mês e o anual R$ 380 por ano. Todos incluem informativos por e-mail. Com WhatsApp, os totais previstos são R$ 14,92 por semana, R$ 52,65 por mês ou R$ 531,80 por ano. A contratação disponível é por e-mail.";
 const signupAnswer = "Escolha um plano e preencha o perfil da empresa com e-mail, CNPJ, estado (UF), regime tributário e segmento. Depois, clique em “Continuar para o Mercado Pago”.";
 const supportContext = "Você é Vick, assistente da IA Colaborativa. Responda em português brasileiro. " + plansAnswer + " " + signupAnswer + " Os informativos tratam de assuntos tributários, contábeis e trabalhistas. Para questões pessoais, cancelamentos, confirmação de pagamento ou informações desconhecidas, indique o botão de atendimento no WhatsApp. Nunca peça dados pessoais no chat.";
 let helpSession;
