@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import pg from 'pg';
 
 const html = (await readFile(new URL('./index.html', import.meta.url), 'utf8')).replace('<span>Informativos para empresas</span></footer>', '<span>Informativos para empresas</span><span><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos de Serviço</a></span></footer>');
-const paginasPublicas = {"/privacidade":["Política de Privacidade","<p>A IA Colaborativa utiliza os dados de cadastro para administrar assinaturas e selecionar informativos tributários, contábeis e trabalhistas conforme o perfil da empresa.</p><h2>Dados tratados</h2><p>O cadastro solicita e-mail, CNPJ, UF, regime tributário, segmento e plano. O WhatsApp é opcional. São registrados também a confirmação do pagamento e as preferências de comunicação.</p><h2>Prestadores de serviço e dados do Google</h2><p>O Mercado Pago processa a cobrança e o Render hospeda o site e o banco de dados. A API do Gmail é utilizada, com autorização da conta remetente, para o envio de e-mails de confirmação. O aplicativo utiliza a permissão gmail.send, sem solicitar acesso de leitura à caixa postal. O identificador da mensagem enviada é registrado para controle. As credenciais ficam nas configurações do servidor. Os dados recebidos das APIs do Google não são utilizados para publicidade nem treinamento de modelos e seu uso está sujeito à <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Política de Dados de Usuários dos Serviços de API do Google</a>, inclusive aos requisitos de uso limitado aplicáveis.</p><h2>Retenção e direitos</h2><p>Os dados são mantidos conforme a necessidade de prestação do serviço e as obrigações aplicáveis. Solicitações de acesso, correção, exclusão e demais direitos de proteção de dados podem ser encaminhadas ao atendimento. O titular da conta remetente pode revogar a autorização do Gmail nas configurações da conta Google.</p><h2>Preferências</h2><p>É possível solicitar a interrupção dos envios por e-mail ou WhatsApp. Interromper os envios não cancela automaticamente a assinatura.</p><h2>Contato</h2><p><a href=\"mailto:hyllannacsc@gmail.com\">E-mail de atendimento</a> ou <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a>.</p>"],"/termos":["Termos de Serviço","<h2>Serviço</h2><p>A IA Colaborativa oferece informativos tributários, contábeis e trabalhistas por e-mail, com envio programado diariamente às 9h, horário de Brasília. O recebimento da versão em imagem pelo WhatsApp é opcional.</p><h2>Planos e pagamentos</h2><p>Os planos oferecidos são semanal (R$ 12), mensal (R$ 40) e anual (R$ 380), com cobrança recorrente conforme o plano escolhido e as informações do checkout do Mercado Pago. O cadastro é efetivado após aprovação da primeira cobrança.</p><h2>Atendimento</h2><p>Para dúvidas, cancelamentos e solicitações de reembolso, utilize o <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a> ou o <a href=\"mailto:hyllannacsc@gmail.com\">e-mail de atendimento</a>. Os direitos legais aplicáveis são preservados. Interromper o recebimento dos informativos não cancela a assinatura.</p><h2>Natureza do conteúdo</h2><p>Os informativos têm caráter informativo e não substituem a análise das circunstâncias específicas de cada empresa.</p><h2>Privacidade</h2><p>Consulte a <a href=\"/privacidade\">Política de Privacidade</a>.</p>"]};
+const paginasPublicas = {"/privacidade":["Política de Privacidade","<p>A IA Colaborativa utiliza os dados de cadastro para administrar assinaturas e selecionar informativos tributários, contábeis e trabalhistas conforme o perfil da empresa.</p><h2>Dados tratados</h2><p>O cadastro solicita e-mail, CNPJ, UF, regime tributário, segmento e plano. O WhatsApp é opcional. São registrados também a confirmação do pagamento e as preferências de comunicação.</p><h2>Prestadores de serviço e dados do Google</h2><p>O Mercado Pago processa a cobrança e o Render hospeda o site e o banco de dados. A API do Gmail é utilizada, com autorização da conta remetente, para o envio de e-mails de confirmação. O aplicativo utiliza a permissão gmail.send, sem solicitar acesso de leitura à caixa postal. O identificador da mensagem enviada é registrado para controle. As credenciais ficam nas configurações do servidor. Os dados recebidos das APIs do Google não são utilizados para publicidade nem treinamento de modelos e seu uso está sujeito à <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Política de Dados de Usuários dos Serviços de API do Google</a>, inclusive aos requisitos de uso limitado aplicáveis.</p><h2>Retenção e direitos</h2><p>Os dados são mantidos conforme a necessidade de prestação do serviço e as obrigações aplicáveis. Solicitações de acesso, correção, exclusão e demais direitos de proteção de dados podem ser encaminhadas ao atendimento. O titular da conta remetente pode revogar a autorização do Gmail nas configurações da conta Google.</p><h2>Preferências</h2><p>É possível solicitar a interrupção dos envios por e-mail ou WhatsApp. Interromper os envios não cancela automaticamente a assinatura.</p><h2>Contato</h2><p><a href=\"mailto:hyllannacsc@gmail.com\">E-mail de atendimento</a> ou <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a>.</p>"],"/termos":["Termos de Serviço","<h2>Serviço</h2><p>A IA Colaborativa oferece informativos tributários, contábeis e trabalhistas por e-mail, com envio programado diariamente às 9h, horário de Brasília. O WhatsApp ainda não está disponível. Registrar interesse não autoriza cobranças adicionais nem ativa envios.</p><h2>Planos e pagamentos</h2><p>Os planos oferecidos são semanal (R$ 12), mensal (R$ 40) e anual (R$ 380), com cobrança recorrente conforme o plano escolhido e as informações do checkout do Mercado Pago. O cadastro é efetivado após aprovação da primeira cobrança.</p><h2>Atendimento</h2><p>Para dúvidas, cancelamentos e solicitações de reembolso, utilize o <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a> ou o <a href=\"mailto:hyllannacsc@gmail.com\">e-mail de atendimento</a>. Os direitos legais aplicáveis são preservados. Interromper o recebimento dos informativos não cancela a assinatura.</p><h2>Natureza do conteúdo</h2><p>Os informativos têm caráter informativo e não substituem a análise das circunstâncias específicas de cada empresa.</p><h2>Privacidade</h2><p>Consulte a <a href=\"/privacidade\">Política de Privacidade</a>.</p>"]};
 
 const pool = new pg.Pool({connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000});
 await pool.query(`CREATE TABLE IF NOT EXISTS perfis (
@@ -16,6 +16,7 @@ await pool.query(`CREATE TABLE IF NOT EXISTS perfis (
 await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
   ADD COLUMN IF NOT EXISTS pago_em timestamptz,
   ADD COLUMN IF NOT EXISTS whatsapp text,
+  ADD COLUMN IF NOT EXISTS whatsapp_interesse_em timestamptz,
   ADD COLUMN IF NOT EXISTS whatsapp_opt_in_em timestamptz;
   ALTER TABLE perfis ADD COLUMN IF NOT EXISTS token_preferencias uuid NOT NULL DEFAULT gen_random_uuid(),
     ADD COLUMN IF NOT EXISTS email_descadastrado_em timestamptz;
@@ -194,8 +195,8 @@ async function verificar(item) {
         Number(payment.transaction_amount_refunded || 0) > 0 || !payment.date_approved) continue;
     // A única transação remove a intenção e cria o cadastro; notificações repetidas são inofensivas.
     await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil), cadastrado AS (
-      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em,assinatura_mp_id)
-      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3,perfil->>'whatsapp',(perfil->>'whatsapp_opt_in_em')::timestamptz,$4
+      INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em,assinatura_mp_id,whatsapp_interesse_em)
+      SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento',perfil->>'plano',$2,$3,perfil->>'whatsapp',(perfil->>'whatsapp_opt_in_em')::timestamptz,$4,(perfil->>'whatsapp_interesse_em')::timestamptz
       FROM confirmado ON CONFLICT (pagamento_id) DO NOTHING RETURNING id)
       INSERT INTO confirmacoes_email(perfil_id) SELECT id FROM cadastrado`,[referencia,String(payment.id),payment.date_approved,assinatura]);
     void enviarConfirmacoes();
@@ -316,7 +317,7 @@ http.createServer(async (req, res) => {
         if (!['email','whatsapp'].includes(canal)) return reply(400);
         const update = canal === 'email'
           ? 'UPDATE perfis SET email_descadastrado_em=COALESCE(email_descadastrado_em,now()) WHERE token_preferencias=$1'
-          : 'UPDATE perfis SET whatsapp_opt_in_em=NULL WHERE token_preferencias=$1';
+          : 'UPDATE perfis SET whatsapp_opt_in_em=NULL,whatsapp_interesse_em=NULL WHERE token_preferencias=$1';
         const result = await pool.query(update,[preferencias[1]]);
         if (!result.rowCount) return reply(404);
         confirmado = true;
@@ -338,7 +339,7 @@ http.createServer(async (req, res) => {
       if (bytes > 8192) return reply(413);
       chunks.push(chunk);
     }
-    const {email,cnpj,uf,regime,segmento,plano,whatsapp,receber_whatsapp} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
+    const {email,cnpj,uf,regime,segmento,plano,whatsapp,receber_whatsapp,canal} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
     if (typeof email !== 'string' || email.length > 254 || !/^\S+@\S+\.\S+$/.test(email) ||
         typeof cnpj !== 'string' || !/^[0-9A-Z]{12}[0-9]{2}$/.test(cnpj) || !estados.includes(uf) ||
         !['Simples Nacional','Lucro Presumido','Lucro Real','MEI','Outro'].includes(regime) ||
@@ -363,7 +364,7 @@ http.createServer(async (req, res) => {
     const checkout=new URL(sub.init_point);
     if (!sub.id || checkout.protocol!=='https:' || !['www.mercadopago.com.br','www.mercadopago.com'].includes(checkout.hostname)) return reply(503);
     await pool.query('INSERT INTO intencoes(referencia,assinatura,perfil) VALUES($1,$2,$3)',[
-      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano,whatsapp:numero,whatsapp_opt_in_em:optIn ? new Date().toISOString() : null})]);
+      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano,whatsapp_interesse_em:canal==="interesse" ? new Date().toISOString() : null,whatsapp:numero,whatsapp_opt_in_em:optIn ? new Date().toISOString() : null})]);
     res.writeHead(201,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify({checkout:checkout.href}));
   } catch (error) { reply(error instanceof SyntaxError ? 400 : 503); }
