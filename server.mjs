@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import pg from 'pg';
 
 const html = (await readFile(new URL('./index.html', import.meta.url), 'utf8')).replace('<span>Informativos para empresas</span></footer>', '<span>Informativos para empresas</span><span><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos de Serviço</a></span></footer>');
-const paginasPublicas = {"/privacidade":["Política de Privacidade","<p>A IA Colaborativa utiliza os dados de cadastro para administrar assinaturas e selecionar informativos tributários, contábeis e trabalhistas conforme o perfil da empresa.</p><h2>Dados tratados</h2><p>O cadastro solicita e-mail, CNPJ, UF, regime tributário, segmento e plano. O WhatsApp é opcional. São registrados também a confirmação do pagamento e as preferências de comunicação.</p><h2>Prestadores de serviço e dados do Google</h2><p>O Mercado Pago processa a cobrança e o Render hospeda o site e o banco de dados. A API do Gmail é utilizada, com autorização da conta remetente, para o envio de e-mails de confirmação. O aplicativo utiliza a permissão gmail.send, sem solicitar acesso de leitura à caixa postal. O identificador da mensagem enviada é registrado para controle. As credenciais ficam nas configurações do servidor. Os dados recebidos das APIs do Google não são utilizados para publicidade nem treinamento de modelos e seu uso está sujeito à <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Política de Dados de Usuários dos Serviços de API do Google</a>, inclusive aos requisitos de uso limitado aplicáveis.</p><h2>Retenção e direitos</h2><p>Os dados são mantidos conforme a necessidade de prestação do serviço e as obrigações aplicáveis. Solicitações de acesso, correção, exclusão e demais direitos de proteção de dados podem ser encaminhadas ao atendimento. O titular da conta remetente pode revogar a autorização do Gmail nas configurações da conta Google.</p><h2>Preferências</h2><p>É possível solicitar a interrupção dos envios por e-mail ou WhatsApp. Interromper os envios não cancela automaticamente a assinatura.</p><h2>Contato</h2><p><a href=\"mailto:hyllannacsc@gmail.com\">E-mail de atendimento</a> ou <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a>.</p>"],"/termos":["Termos de Serviço","<h2>Serviço</h2><p>A IA Colaborativa oferece informativos tributários, contábeis e trabalhistas por e-mail, com envio programado diariamente às 9h, horário de Brasília. O WhatsApp ainda não está disponível. Registrar interesse não autoriza cobranças adicionais nem ativa envios.</p><h2>Planos e pagamentos</h2><p>Os planos oferecidos são semanal (R$ 12), mensal (R$ 40) e anual (R$ 380), com cobrança recorrente conforme o plano escolhido e as informações do checkout do Mercado Pago. O cadastro é efetivado após aprovação da primeira cobrança.</p><h2>Atendimento</h2><p>Para dúvidas, cancelamentos e solicitações de reembolso, utilize o <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a> ou o <a href=\"mailto:hyllannacsc@gmail.com\">e-mail de atendimento</a>. Os direitos legais aplicáveis são preservados. Interromper o recebimento dos informativos não cancela a assinatura.</p><h2>Natureza do conteúdo</h2><p>Os informativos têm caráter informativo e não substituem a análise das circunstâncias específicas de cada empresa.</p><h2>Privacidade</h2><p>Consulte a <a href=\"/privacidade\">Política de Privacidade</a>.</p>"]};
+const paginasPublicas = {"/privacidade":["Política de Privacidade","<p>A IA Colaborativa utiliza os dados de cadastro para administrar assinaturas e selecionar informativos tributários, contábeis e trabalhistas conforme o perfil da empresa.</p><h2>Dados tratados</h2><p>O cadastro solicita e-mail, CNPJ, UF, regime tributário, segmento e plano. O WhatsApp é opcional. São registrados também a confirmação do pagamento e as preferências de comunicação.</p><h2>Prestadores de serviço e dados do Google</h2><p>O Mercado Pago processa a cobrança e o Render hospeda o site e o banco de dados. A API do Gmail é utilizada, com autorização da conta remetente, para o envio de e-mails de confirmação. O aplicativo utiliza a permissão gmail.send, sem solicitar acesso de leitura à caixa postal. O identificador da mensagem enviada é registrado para controle. As credenciais ficam nas configurações do servidor. Os dados recebidos das APIs do Google não são utilizados para publicidade nem treinamento de modelos e seu uso está sujeito à <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Política de Dados de Usuários dos Serviços de API do Google</a>, inclusive aos requisitos de uso limitado aplicáveis.</p><h2>Retenção e direitos</h2><p>Os dados são mantidos conforme a necessidade de prestação do serviço e as obrigações aplicáveis. Solicitações de acesso, correção, exclusão e demais direitos de proteção de dados podem ser encaminhadas ao atendimento. O titular da conta remetente pode revogar a autorização do Gmail nas configurações da conta Google.</p><h2>Preferências</h2><p>É possível solicitar a interrupção dos envios por e-mail ou WhatsApp. Interromper os envios não cancela automaticamente a assinatura.</p><h2>Contato</h2><p><a href=\"mailto:hyllannacsc@gmail.com\">E-mail de atendimento</a> ou <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a>.</p>"],"/termos":["Termos de Serviço","<h2>Serviço</h2><p>A IA Colaborativa oferece informativos tributários, contábeis e trabalhistas por e-mail, com envio programado diariamente às 9h, horário de Brasília. O WhatsApp ainda não está disponível. Registrar interesse não autoriza cobranças adicionais nem ativa envios.</p><h2>Planos e pagamentos</h2><p>Os planos oferecidos são semanal (R$ 12), mensal (R$ 40) e anual (R$ 380), com cobrança recorrente conforme o plano escolhido e as informações do checkout do Mercado Pago. Primeira semana grátis só por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana. Para evitar a primeira cobrança, cancele a assinatura no Mercado Pago antes do fim do teste. O teste começa com a autorização da nova assinatura semanal. Nos demais planos, o cadastro é efetivado após aprovação da primeira cobrança.</p><h2>Atendimento</h2><p>Para dúvidas, cancelamentos e solicitações de reembolso, utilize o <a href=\"https://wa.me/5562993496345\">WhatsApp de atendimento</a> ou o <a href=\"mailto:hyllannacsc@gmail.com\">e-mail de atendimento</a>. Os direitos legais aplicáveis são preservados. Interromper o recebimento dos informativos não cancela a assinatura.</p><h2>Natureza do conteúdo</h2><p>Os informativos têm caráter informativo e não substituem a análise das circunstâncias específicas de cada empresa.</p><h2>Privacidade</h2><p>Consulte a <a href=\"/privacidade\">Política de Privacidade</a>.</p>"]};
 
 const pool = new pg.Pool({connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000});
 await pool.query(`CREATE TABLE IF NOT EXISTS perfis (
@@ -25,6 +25,15 @@ await pool.query(`ALTER TABLE perfis ADD COLUMN IF NOT EXISTS pagamento_id text,
     ADD COLUMN IF NOT EXISTS assinatura_verificada_em timestamptz,
     ADD COLUMN IF NOT EXISTS assinatura_tentativa_em timestamptz,
     ADD COLUMN IF NOT EXISTS assinatura_paga_ate timestamptz;
+  CREATE TABLE IF NOT EXISTS oferta_semanal (id text PRIMARY KEY, reservado boolean NOT NULL DEFAULT false, verificado_em timestamptz NOT NULL DEFAULT now());
+  ALTER TABLE perfis ADD COLUMN IF NOT EXISTS teste_ate timestamptz;
+  CREATE UNIQUE INDEX IF NOT EXISTS teste_assinatura_unica ON perfis(assinatura_mp_id) WHERE teste_ate IS NOT NULL;
+  CREATE OR REPLACE VIEW testes_semanais AS
+    SELECT email,cnpj,uf,regime,segmento,plano,token_preferencias::text AS preferencia,
+      assinatura_verificada_em,teste_ate, email_descadastrado_em IS NULL AS recebe_email,
+      COALESCE(assinatura_estado='teste' AND now()<teste_ate AND
+      assinatura_verificada_em BETWEEN now()-interval '5 minutes' AND now(),false) AS vigente
+    FROM perfis WHERE teste_ate IS NOT NULL AND plano='semanal' AND pago_em IS NULL AND pagamento_id IS NULL;
   CREATE OR REPLACE VIEW informativos_elegibilidade AS
     SELECT criado_em,email,cnpj,uf,regime,segmento,plano,pago_em,
       vigente AND email_descadastrado_em IS NULL AS recebe_email,
@@ -190,9 +199,76 @@ async function mercado(path, body) {
   }
   return response.json();
 }
+function planoValido(p){
+ const a=p.auto_recurring;
+ return p.status==='active' && a?.frequency===7 && a.frequency_type==='days' &&
+ Number(a.transaction_amount)===12 && a.currency_id==='BRL' &&
+ a.free_trial?.frequency===7 && a.free_trial.frequency_type==='days';
+}
+async function conferirPlano(id){
+ const p=await mercado('/preapproval_plan/'+encodeURIComponent(id));
+ if(p.id!==id || !planoValido(p) || !p.init_point)throw Error('Condições não confirmadas');
+ const url=new URL(p.init_point);
+ if(url.protocol!=='https:'||!['www.mercadopago.com.br','www.mercadopago.com'].includes(url.hostname)||url.searchParams.get('preapproval_plan_id')!==id)throw Error('Link não validado');
+ return p;
+}
+async function criarPlano(){
+ const p=await mercado('/preapproval_plan',{
+ reason:'IA Colaborativa - Semanal por e-mail',
+ auto_recurring:{frequency:7,frequency_type:'days',transaction_amount:12,currency_id:'BRL',free_trial:{frequency:7,frequency_type:'days'}},
+ back_url:origem+'/?retorno=assinatura'
+ });
+ if(!p.id)throw Error('Plano indisponível');
+ return conferirPlano(p.id);
+}
+async function prepararOferta(){
+ if(!token)return;
+ try{
+ const {rows}=await pool.query('SELECT id FROM oferta_semanal WHERE NOT reservado LIMIT 1');
+ const plano=rows.length?await conferirPlano(rows[0].id):await criarPlano();
+ await pool.query('INSERT INTO oferta_semanal(id) VALUES($1) ON CONFLICT(id) DO UPDATE SET verificado_em=now()',[plano.id]);
+ console.log('Oferta semanal confirmada: 7 dias gratuitos, BRL 12 a cada 7 dias');
+ }catch{console.warn('Oferta semanal indisponível: condições do plano não confirmadas');}
+}
+void prepararOferta();
+async function obterPlano(){
+ const {rows}=await pool.query('UPDATE oferta_semanal SET reservado=true WHERE id=(SELECT id FROM oferta_semanal WHERE NOT reservado LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING id');
+ return rows.length?conferirPlano(rows[0].id):criarPlano();
+}
+function limiteTeste(sub){
+ const inicio=Date.parse(sub.date_created), fim=Date.parse(sub.next_payment_date);
+ const teto=inicio+7*86400000;
+ if(sub.status!=='authorized'||!(inicio<=Date.now())||!(fim>=teto-60000)||!(teto>Date.now()))return null;
+ return new Date(Math.min(fim,teto));
+}
 async function verificar(item) {
-  const {referencia, assinatura, perfil} = item;
+  const {referencia, perfil} = item;
+  let assinatura=item.assinatura;
   await pool.query('UPDATE intencoes SET ultimo_check=now() WHERE referencia=$1',[referencia]);
+  if(perfil.planoTeste){
+    if(perfil.plano!=='semanal')return;
+    if(assinatura===perfil.planoTeste){
+      const busca=await mercado('/preapproval/search?preapproval_plan_id='+encodeURIComponent(assinatura));
+      const candidatas=(busca.results||[]).filter(s=>s.preapproval_plan_id===assinatura && s.status==='authorized');
+      if(candidatas.length!==1 || !candidatas[0].id)return;
+      assinatura=candidatas[0].id;
+    }
+    const sub=await mercado('/preapproval/'+encodeURIComponent(assinatura));
+    if(sub.id!==assinatura||sub.preapproval_plan_id!==perfil.planoTeste)return;
+    if(sub.status==='authorized' && (Number(sub.auto_recurring?.transaction_amount)!==12 || sub.auto_recurring?.currency_id!=='BRL'||sub.auto_recurring?.frequency!==7||sub.auto_recurring?.frequency_type!=='days'))return;
+    const fim=limiteTeste(sub);
+    if(fim){
+      await pool.query(`WITH origem AS (UPDATE intencoes SET assinatura=$2 WHERE referencia=$1 RETURNING perfil)
+       INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,assinatura_mp_id,assinatura_estado,assinatura_verificada_em,teste_ate)
+       SELECT perfil->>'email',perfil->>'cnpj',perfil->>'uf',perfil->>'regime',perfil->>'segmento','semanal',$2,'teste',now(),$3 FROM origem
+       ON CONFLICT (assinatura_mp_id) WHERE teste_ate IS NOT NULL DO UPDATE
+       SET assinatura_estado='teste',assinatura_verificada_em=now(),teste_ate=least(perfis.teste_ate,excluded.teste_ate)
+       WHERE perfis.pagamento_id IS NULL`,[referencia,assinatura,fim]);
+      return;
+    }
+    await pool.query("UPDATE perfis SET assinatura_estado='inativa',assinatura_verificada_em=now() WHERE assinatura_mp_id=$1 AND teste_ate IS NOT NULL AND pagamento_id IS NULL",[assinatura]);
+    if(sub.status!=='authorized')return;
+  }
   const invoices = await mercado('/authorized_payments/search?preapproval_id=' + encodeURIComponent(assinatura));
   for (const invoice of invoices.results || []) {
     if (invoice.preapproval_id !== assinatura || invoice.payment?.status !== 'approved' || !invoice.payment.id) continue;
@@ -200,6 +276,14 @@ async function verificar(item) {
     if (payment.status !== 'approved' || payment.currency_id !== 'BRL' ||
         Number(payment.transaction_amount) !== planos[perfil.plano][0] ||
         Number(payment.transaction_amount_refunded || 0) > 0 || !payment.date_approved) continue;
+    if(perfil.planoTeste){
+      const convertido=await pool.query(`WITH pago AS (
+        UPDATE perfis SET pagamento_id=$2,pago_em=$3,assinatura_estado=NULL,assinatura_verificada_em=NULL
+        WHERE assinatura_mp_id=$4 AND teste_ate IS NOT NULL AND pagamento_id IS NULL RETURNING id
+      ), limpar AS (DELETE FROM intencoes WHERE referencia=$1 AND EXISTS(SELECT 1 FROM pago))
+      INSERT INTO confirmacoes_email(perfil_id) SELECT id FROM pago RETURNING perfil_id`,[referencia,String(payment.id),payment.date_approved,assinatura]);
+      if(convertido.rowCount){void enviarConfirmacoes();return;}
+    }
     // A única transação remove a intenção e cria o cadastro; notificações repetidas são inofensivas.
     await pool.query(`WITH confirmado AS (DELETE FROM intencoes WHERE referencia=$1 RETURNING perfil), cadastrado AS (
       INSERT INTO perfis(email,cnpj,uf,regime,segmento,plano,pagamento_id,pago_em,whatsapp,whatsapp_opt_in_em,assinatura_mp_id,whatsapp_interesse_em)
@@ -216,7 +300,7 @@ async function conferirPendentes() {
   verificando=true;
   try {
     const {rows}=await pool.query(`SELECT referencia,assinatura,perfil FROM intencoes
-      WHERE ultimo_check IS NULL OR ultimo_check < now()-interval '5 minutes'
+      WHERE ultimo_check IS NULL OR ultimo_check < now()-CASE WHEN perfil->>'planoTeste' IS NOT NULL AND criado_em>now()-interval '8 days' THEN interval '2 minutes' ELSE interval '5 minutes' END
       ORDER BY ultimo_check NULLS FIRST, criado_em LIMIT 20`);
     for(const item of rows) {
       try { await verificar(item); } catch { console.warn('Verificação de cobrança será repetida.'); }
@@ -350,7 +434,7 @@ http.createServer(async (req, res) => {
       if (bytes > 8192) return reply(413);
       chunks.push(chunk);
     }
-    const {email,cnpj,uf,regime,segmento,plano:periodo,whatsapp,receber_whatsapp,canal='email'} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
+    const {email,cnpj,uf,regime,segmento,plano:periodo,whatsapp,receber_whatsapp,oferta,canal='email'} = JSON.parse(Buffer.concat(chunks).toString()) ?? {};
     if (typeof email !== 'string' || email.length > 254 || !/^\S+@\S+\.\S+$/.test(email) ||
         typeof cnpj !== 'string' || !/^[0-9A-Z]{12}[0-9]{2}$/.test(cnpj) || !estados.includes(uf) ||
         !['Simples Nacional','Lucro Presumido','Lucro Real','MEI','Outro'].includes(regime) ||
@@ -370,15 +454,20 @@ http.createServer(async (req, res) => {
     if (!token) return reply(503);
     const referencia = randomUUID();
     const [valor,frequency,frequency_type]=planos[plano];
-    const sub=await mercado('/preapproval',{
+    const teste=plano==='semanal';
+    if(teste && (oferta!=='7dias'||canal!=='email')) return reply(409);
+    if(teste && req.headers.origin!==origem)return reply(403);
+    const sub=teste ? await obterPlano() : await mercado('/preapproval',{
       reason:'IA Colaborativa - ' + periodo + (optIn ? ' + WhatsApp' : ''), external_reference:referencia, payer_email:email,
       auto_recurring:{frequency,frequency_type,transaction_amount:valor,currency_id:'BRL'},
       back_url:origem+'/?retorno=assinatura', status:'pending'
     });
+    if(teste && !planoValido(sub)) return reply(503);
     const checkout=new URL(sub.init_point);
+    if(teste && checkout.searchParams.get('preapproval_plan_id')!==sub.id) return reply(503);
     if (!sub.id || checkout.protocol!=='https:' || !['www.mercadopago.com.br','www.mercadopago.com'].includes(checkout.hostname)) return reply(503);
     await pool.query('INSERT INTO intencoes(referencia,assinatura,perfil) VALUES($1,$2,$3)',[
-      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano,whatsapp_interesse_em:canal==="interesse" ? new Date().toISOString() : null,whatsapp:numero,whatsapp_opt_in_em:optIn ? new Date().toISOString() : null})]);
+      referencia,sub.id,JSON.stringify({email,cnpj,uf,regime,segmento:segmento.trim(),plano,planoTeste:teste?sub.id:null,whatsapp_interesse_em:canal==="interesse" ? new Date().toISOString() : null,whatsapp:numero,whatsapp_opt_in_em:optIn ? new Date().toISOString() : null})]);
     res.writeHead(201,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify({checkout:checkout.href}));
   } catch (error) { reply(error instanceof SyntaxError ? 400 : 503); }
