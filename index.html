@@ -39,7 +39,7 @@ dialog label{display:grid;gap:4px;font-weight:650;margin:12px 0}dialog input,dia
 #channels label{display:flex;align-items:baseline;gap:8px}
 #channels output{display:block;font-weight:700;margin:12px 0 2px;color:#56336c}
 #channels small{font-size:.9rem}
-#profile-form #aceite input{width:auto;accent-color:#65338b;margin-right:5px}#aceite{padding:12px;border-radius:12px;background:#f6efff;font-size:.94rem}#channels[hidden]{display:none}.trial-note{padding:12px;background:#f4edff;color:#482062;border-radius:12px;line-height:1.45}.trial-note strong{display:block;font-size:1.15em}</style>
+#channels[hidden]{display:none}.trial-note{padding:12px;background:#f4edff;color:#482062;border-radius:12px;line-height:1.45}.trial-note strong{display:block;font-size:1.15em}</style>
 
 <style>
 #abrir-ajuda{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:10px;border:1px solid #c5acea;border-radius:30px;background:#44285f;color:white;padding:10px 18px 10px 12px;font:700 15px var(--body,system-ui);box-shadow:0 7px 24px #39254838;cursor:pointer}
@@ -89,7 +89,7 @@ footer.shell{padding-bottom:86px}
 </section>
 </main>
 <footer class="shell"><button id="abrir-ajuda" type="button" aria-haspopup="dialog" aria-controls="ajuda" aria-label="Precisa de ajuda? Converse com a Vick"><span class="chat-icon" aria-hidden="true">•••</span>Precisa de ajuda?</button><span>IA Colaborativa</span><span>Informativos para empresas</span><small style="color:#59525f;font-size:12px;line-height:1.4">Operada por 60.136.733 HYLLANNA CECILYA DA SILVA CARDOSO</small></footer>
-<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p id="prazo"></p><label style="display:none" id="aceite"><input type="checkbox" name="oferta" value="7dias"> Quero receber os informativos por e-mail e autorizo a cobrança automática de R$ 12 por semana após os 7 dias grátis.</label><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><fieldset id="channels" style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px" hidden><legend>Opções de recebimento</legend><label><input type="radio" name="canal" value="email" checked><span id="mail-label"></span></label><label><input type="radio" name="canal" value="interesse"><span id="wa-label"></span></label><output id="combo-total" hidden></output><small id="billing-info" hidden>Cobrança atual somente pelo e-mail. WhatsApp ainda não ativo.</small></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
+<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p id="prazo"></p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><fieldset id="channels" style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px" hidden><legend>Opções de recebimento</legend><label><input type="radio" name="canal" value="email" checked><span id="mail-label"></span></label><label><input type="radio" name="canal" value="interesse"><span id="wa-label"></span></label><output id="combo-total" hidden></output><small id="billing-info" hidden>Cobrança atual somente pelo e-mail. WhatsApp ainda não ativo.</small></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
 <script>const dialog = document.querySelector("dialog");
 const form = document.querySelector("#profile-form");
 const status = document.querySelector("#status");
@@ -106,13 +106,10 @@ function atualizarCanal(){
   const price=prices[plano];
   const teste=plano==='semanal';
   document.getElementById('prazo').textContent=teste?'Primeira semana grátis só por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana.':'Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.';
-  document.getElementById('aceite').style.display=teste?'block':'none';
-  form.elements.oferta.disabled=!teste;
-  form.elements.oferta.required=teste;
   if(teste){
     channels.hidden=true;
     document.getElementById('resumo-preco').textContent='E-mail · 7 dias grátis';
-    form.querySelector('[type=submit]').textContent='Autorizar no Mercado Pago';
+    form.querySelector('[type=submit]').textContent='Assinar pelo Mercado Pago';
     return;
   }
   const interesse=form.elements.canal.value==='interesse';
@@ -130,7 +127,6 @@ for (const button of document.querySelectorAll("[data-plan]")) {
     plano = button.dataset.plan;
     document.querySelector("#profile-heading").textContent = "Perfil da empresa · Plano " + plano;
     status.textContent = "";
-    form.elements.oferta.checked=false;
     channels.hidden=false;
     const price=prices[plano];
     document.getElementById('mail-label').textContent='Somente e-mail · '+price.base;
@@ -150,7 +146,7 @@ form.addEventListener("submit", async event => {
   try {
     const response = await fetch("/api/perfil", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({...profile, plano})
+      body: JSON.stringify({...profile, plano, oferta: plano === 'semanal' ? '7dias' : undefined})
     });
     if (!response.ok) throw Error();
     const {checkout} = await response.json();
