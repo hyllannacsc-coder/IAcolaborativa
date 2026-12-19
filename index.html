@@ -79,7 +79,7 @@ footer.shell{padding-bottom:86px}
 </div></section>
 <section id="planos" class="shell section"><h2>Escolha seu plano</h2><p>Os três planos incluem informativos por e-mail, com foco no perfil da sua empresa. Confira o adicional por período para receber a versão em imagem pelo WhatsApp.</p>
 <div class="plans">
-<article class="plan"><h3>Semanal</h3><p class="price">R$ 12 <small>/ semana</small></p><p class="trial-note"><strong>Primeira semana grátis</strong>Somente por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana. Cancele no Mercado Pago antes do fim do teste para evitar a primeira cobrança.</p><button type="button" class="button" data-plan="semanal">Testar grátis por 7 dias</button></article>
+<article class="plan"><h3>Semanal</h3><p class="price">R$ 12 <small>/ semana</small></p><p class="trial-note"><strong>Primeira semana grátis</strong>Somente por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana.</p><button type="button" class="button" data-plan="semanal">Testar grátis por 7 dias</button></article>
 <article class="plan"><h3>Mensal</h3><p class="price">R$ 40 <small>/ mês</small></p><p>Receba seu informativo todos os dias, durante o mês inteiro.</p><div class="combo"><div>WhatsApp <b>+ R$ 12,65</b></div><div>E-mail + WhatsApp <b>R$ 52,65</b></div></div><button type="button" class="button" data-plan="mensal">Escolher plano</button></article>
 <article class="plan annual"><h3>Anual</h3><p class="price">R$ 380 <small>/ ano</small></p><p>Economize R$ 100 em relação a 12 mensalidades.</p><div class="combo"><div>WhatsApp <b>+ R$ 151,80</b></div><div>E-mail + WhatsApp <b>R$ 531,80</b></div></div><button type="button" class="button" data-plan="anual">Escolher plano</button></article>
 </div>
@@ -105,7 +105,7 @@ const channels=document.getElementById('channels');
 function atualizarCanal(){
   const price=prices[plano];
   const teste=plano==='semanal';
-  document.getElementById('prazo').textContent=teste?'Primeira semana grátis só por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana. Para evitar a primeira cobrança, cancele a assinatura no Mercado Pago antes do fim do teste.':'Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.';
+  document.getElementById('prazo').textContent=teste?'Primeira semana grátis só por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana.':'Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.';
   document.getElementById('aceite').style.display=teste?'block':'none';
   form.elements.oferta.disabled=!teste;
   form.elements.oferta.required=teste;
@@ -175,7 +175,7 @@ const questionForm = document.getElementById("pergunta-form");
 const helpLog = document.getElementById("conversa");
 const helpStatus = document.getElementById("aviso-ia");
 const modelOptions = {expectedInputs:[{type:"text",languages:["pt"]}], expectedOutputs:[{type:"text",languages:["pt"]}]};
-const plansAnswer = "No plano semanal por e-mail, os primeiros 7 dias são grátis. Depois, a cobrança é automática, de R$ 12 por semana. Para evitar a cobrança, cancele antes do fim do teste no Mercado Pago. O mensal custa R$ 40 por mês e o anual R$ 380 por ano. Todos incluem informativos por e-mail. Com WhatsApp, os totais previstos são R$ 14,92 por semana, R$ 52,65 por mês ou R$ 531,80 por ano. A contratação disponível é por e-mail.";
+const plansAnswer = "No plano semanal por e-mail, os primeiros 7 dias são grátis. Depois, a cobrança é automática, de R$ 12 por semana. O mensal custa R$ 40 por mês e o anual R$ 380 por ano. Todos incluem informativos por e-mail. Com WhatsApp, os totais previstos são R$ 14,92 por semana, R$ 52,65 por mês ou R$ 531,80 por ano. A contratação disponível é por e-mail.";
 const signupAnswer = "Escolha um plano e preencha o perfil da empresa com e-mail, CNPJ, estado (UF), regime tributário e segmento. Depois, clique em “Continuar para o Mercado Pago”.";
 const supportContext = "Você é Vick, assistente da IA Colaborativa. Responda em português brasileiro. " + plansAnswer + " " + signupAnswer + " Os informativos tratam de assuntos tributários, contábeis e trabalhistas. Para questões pessoais, cancelamentos, confirmação de pagamento ou informações desconhecidas, indique o botão de atendimento no WhatsApp. Nunca peça dados pessoais no chat.";
 let helpSession;
