@@ -53,6 +53,7 @@ dialog label{display:grid;gap:4px;font-weight:650;margin:12px 0}dialog input,dia
 #ajuda .atendente{align-self:center;text-decoration:underline;font-size:14px;color:#563968;margin:5px 0 12px}#aviso-ia{margin:0;padding:0 16px;font-size:13px}
 dialog[aria-labelledby="profile-heading"]{width:min(480px,calc(100vw - 32px));max-height:88dvh;box-shadow:0 18px 70px #30184138;padding:clamp(18px,4vw,30px);border-top:5px solid #a979ca}#profile-heading{margin:0;font-size:1.65rem;letter-spacing:-.04em}#resumo-preco{display:inline-block;background:#efe3f9;color:#55326f;padding:5px 12px;border-radius:14px;margin:10px 0 0;font-weight:700}#profile-form input,#profile-form select{background:#fcfafd;border-color:#cdbfd7;border-radius:12px}
 footer.shell{padding-bottom:86px}
+.plan .trial-note{margin-bottom:16px}.trial-note .channel-label{display:block;font-weight:800;margin:4px 0 6px}.availability-note{font-size:.87rem;color:#56336c;margin:6px 0 0;line-height:1.4}.checkout-note{padding:12px;background:#f4edff;color:#482062;border-radius:12px;line-height:1.45;margin:14px 0 10px}.checkout-note[hidden]{display:none}.checkout-note strong{display:block;margin-bottom:3px}.field-error{color:#a51d38;font-size:.86rem;font-weight:600;line-height:1.35}.field-error:empty{display:none}#profile-form [aria-invalid="true"]{border-color:#a51d38;outline:1px solid #a51d38}.plan-faq{margin-top:28px;border-top:1px solid var(--line);padding-top:22px}.plan-faq summary{font-weight:750;cursor:pointer;color:var(--accent)}.plan-faq details{border-bottom:1px solid var(--line);padding:10px 0}.plan-faq p,.plan-faq ol{color:var(--muted);margin:8px 0}.plan-faq a{text-decoration:underline;text-underline-offset:3px}.plan-faq h3{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -77,19 +78,27 @@ footer.shell{padding-bottom:86px}
 <article><h3>Contábil</h3><p>Atualizações sobre normas e procedimentos contábeis relevantes para o seu segmento.</p></article>
 </div>
 </div></section>
-<section id="planos" class="shell section"><h2>Escolha seu plano</h2><p>Os três planos incluem informativos por e-mail, com foco no perfil da sua empresa. Confira o adicional por período para receber a versão em imagem pelo WhatsApp.</p>
+<section id="planos" class="shell section"><h2>Escolha seu plano</h2><p>Os três planos incluem informativos por e-mail, com foco no perfil da sua empresa. O WhatsApp está previsto como adicional nos planos mensal e anual, mas ainda não está disponível para contratação.</p>
 <div class="plans">
-<article class="plan"><h3>Semanal</h3><p class="price">R$ 12 <small>/ semana</small></p><p class="trial-note"><strong>Primeira semana grátis</strong>Somente por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana.</p><button type="button" class="button" data-plan="semanal">Testar grátis por 7 dias</button></article>
-<article class="plan"><h3>Mensal</h3><p class="price">R$ 40 <small>/ mês</small></p><p>Receba seu informativo todos os dias, durante o mês inteiro.</p><div class="combo"><div>WhatsApp <b>+ R$ 12,65</b></div><div>E-mail + WhatsApp <b>R$ 52,65</b></div></div><button type="button" class="button" data-plan="mensal">Escolher plano</button></article>
-<article class="plan annual"><h3>Anual</h3><p class="price">R$ 380 <small>/ ano</small></p><p>Economize R$ 100 em relação a 12 mensalidades.</p><div class="combo"><div>WhatsApp <b>+ R$ 151,80</b></div><div>E-mail + WhatsApp <b>R$ 531,80</b></div></div><button type="button" class="button" data-plan="anual">Escolher plano</button></article>
+<article class="plan"><h3>Semanal</h3><p class="price">R$ 12 <small>/ semana</small></p><p class="trial-note"><strong>Primeira semana grátis</strong><span class="channel-label">Entrega exclusivamente por e-mail</span>Sem cobrança hoje. Após 7 dias, cobrança automática de R$ 12 por semana.</p><button type="button" class="button" data-plan="semanal">Testar grátis por 7 dias</button></article>
+<article class="plan"><h3>Mensal</h3><p class="price">R$ 40 <small>/ mês</small></p><p>Receba seu informativo todos os dias, durante o mês inteiro.</p><div class="combo"><div>WhatsApp (previsto) <b>+ R$ 12,65</b></div><div>E-mail + WhatsApp <b>R$ 52,65</b></div><p class="availability-note">Ainda indisponível. Contratação atual: somente e-mail por R$ 40/mês.</p></div><button type="button" class="button" data-plan="mensal">Escolher plano</button></article>
+<article class="plan annual"><h3>Anual</h3><p class="price">R$ 380 <small>/ ano</small></p><p>Economize R$ 100 em relação a 12 mensalidades.</p><div class="combo"><div>WhatsApp (previsto) <b>+ R$ 151,80</b></div><div>E-mail + WhatsApp <b>R$ 531,80</b></div><p class="availability-note">Ainda indisponível. Contratação atual: somente e-mail por R$ 380/ano.</p></div><button type="button" class="button" data-plan="anual">Escolher plano</button></article>
 </div>
 
+<section class="plan-faq" id="cancelamento" aria-labelledby="faq-heading">
+<h3 id="faq-heading">Dúvidas sobre a assinatura</h3>
+<details><summary>Como cancelar? Tem multa ou fidelidade?</summary>
+<p>Você pode cancelar a qualquer momento, sem multa ou fidelidade.</p>
+<ol><li>Acesse o app ou site do <a href="https://www.mercadopago.com.br/" target="_blank" rel="noopener noreferrer">Mercado Pago</a> com a conta usada na contratação.</li><li>Procure Assinaturas, selecione a IA Colaborativa e confirme o cancelamento, se essa opção estiver disponível.</li><li>Se contratou sem conta ou não encontrou a opção, solicite o cancelamento pelo <a href="https://wa.me/5562993496345?text=Ol%C3%A1%21%20Gostaria%20de%20cancelar%20minha%20assinatura%20da%20IA%20Colaborativa.">WhatsApp de atendimento</a> ou pelo <a href="mailto:hyllannacsc@gmail.com?subject=Cancelamento%20de%20assinatura">e-mail de atendimento</a>.</li></ol>
+<p>Os próximos ciclos deixam de ser cobrados após a confirmação do cancelamento. Se você cancelar o teste antes do fim dos 7 dias, não haverá a primeira cobrança. Os envios são interrompidos quando o cancelamento é confirmado; se houver período já pago, o atendimento orientará sobre o saldo do período e os direitos de reembolso aplicáveis.</p></details>
+<details><summary>Vou pagar algo ao iniciar o teste grátis?</summary><p>Não. O teste semanal por e-mail começa quando você autoriza a assinatura no Mercado Pago. O valor de R$ 12 mostrado no checkout corresponde à cobrança semanal que começa após os 7 dias. Cancele antes do fim do teste para evitar a primeira cobrança.</p></details>
+</section>
 <p id="payment-note" class="payment-note" hidden></p>
 <noscript>Ative o JavaScript para acessar os botões de assinatura.</noscript>
 </section>
 </main>
 <footer class="shell"><button id="abrir-ajuda" type="button" aria-haspopup="dialog" aria-controls="ajuda" aria-label="Precisa de ajuda? Converse com a Vick"><span class="chat-icon" aria-hidden="true">•••</span>Precisa de ajuda?</button><span>IA Colaborativa</span><span>Informativos para empresas</span><small style="color:#59525f;font-size:12px;line-height:1.4">Operada por 60.136.733 HYLLANNA CECILYA DA SILVA CARDOSO</small></footer>
-<dialog aria-labelledby="profile-heading"><form id="profile-form"><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p id="prazo"></p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email"></label><fieldset id="channels" style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px" hidden><legend>Opções de recebimento</legend><label><input type="radio" name="canal" value="email" checked><span id="mail-label"></span></label><label><input type="radio" name="canal" value="interesse"><span id="wa-label"></span></label><output id="combo-total" hidden></output><small id="billing-info" hidden>Cobrança atual somente pelo e-mail. WhatsApp ainda não ativo.</small></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" pattern="(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2})" title="Informe o CNPJ completo, com ou sem pontuação"></label><label>Estado (UF) do estabelecimento<select name="uf" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label><label>Regime tributário<select name="regime" required><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas"></label><p role="status" id="status"></p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
+<dialog aria-labelledby="profile-heading"><form id="profile-form" novalidate><h2 id="profile-heading">Perfil da empresa</h2><p id="resumo-preco"></p><p id="prazo"></p><label>E-mail para os informativos<input name="email" type="email" maxlength="254" required autocomplete="email" aria-describedby="erro-email"><span class="field-error" id="erro-email" aria-live="polite"></span></label><fieldset id="channels" style="border:1px solid #d8c8e3;border-radius:12px;margin:14px 0;padding:10px 14px" hidden><legend>Opções de recebimento</legend><label><input type="radio" name="canal" value="email" checked><span id="mail-label"></span></label><label><input type="radio" name="canal" value="interesse"><span id="wa-label"></span></label><output id="combo-total" hidden></output><small id="billing-info" hidden>Cobrança atual somente pelo e-mail. WhatsApp ainda não ativo.</small></fieldset><label>CNPJ da empresa<input name="cnpj" type="text" required maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" aria-describedby="erro-cnpj" title="Informe o CNPJ completo, com ou sem pontuação"><span class="field-error" id="erro-cnpj" aria-live="polite"></span></label><label>Estado (UF) do estabelecimento<select name="uf" required aria-describedby="erro-uf"><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select><span class="field-error" id="erro-uf" aria-live="polite"></span></label><label>Regime tributário<select name="regime" required aria-describedby="erro-regime"><option value="">Selecione</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>MEI</option><option>Outro</option></select><span class="field-error" id="erro-regime" aria-live="polite"></span></label><label>Segmento da empresa<input name="segmento" required maxlength="150" placeholder="Ex.: comércio de máquinas agrícolas" aria-describedby="erro-segmento"><span class="field-error" id="erro-segmento" aria-live="polite"></span></label><p role="status" id="status"></p><p id="checkout-note" class="checkout-note" hidden><strong>7 dias grátis, sem cobrança hoje.</strong>Depois, R$ 12/semana. Cancele quando quiser, sem multa ou fidelidade. Se cancelar antes do fim do teste, não haverá cobrança.</p><button class="button" type="submit">Continuar para o Mercado Pago</button> <button class="button quiet" type="button" id="voltar">Voltar</button></form></dialog>
 <script>const dialog = document.querySelector("dialog");
 const form = document.querySelector("#profile-form");
 const status = document.querySelector("#status");
@@ -102,10 +111,42 @@ if (new URLSearchParams(location.search).get('retorno') === 'assinatura') {
 const prices={"semanal":{"base":"R$ 12,00/semana","extra":"R$ 2,92/semana","total":"R$ 14,92/semana"},"mensal":{"base":"R$ 40,00/mês","extra":"R$ 12,65/mês","total":"R$ 52,65/mês"},"anual":{"base":"R$ 380,00/ano","extra":"R$ 151,80/ano","total":"R$ 531,80/ano"}};
 let plano;
 const channels=document.getElementById('channels');
+const checkoutNote=document.getElementById('checkout-note');
+const campos=['email','cnpj','uf','regime','segmento'].map(nome=>form.elements[nome]);
+const obrigatorios={email:'Informe seu e-mail.',cnpj:'Informe o CNPJ da empresa.',uf:'Selecione o estado (UF).',regime:'Selecione o regime tributário.',segmento:'Informe o segmento da empresa.'};
+function mensagemCampo(campo){
+  const valor=campo.value.trim();
+  if(!valor) return obrigatorios[campo.name];
+  if(campo.name==='email' && (campo.validity.typeMismatch || !/^\S+@\S+\.\S+$/.test(valor) || valor.length>254)) return 'Informe um e-mail válido (ex.: empresa@exemplo.com.br).';
+  if(campo.name==='cnpj' && !/^(?:[0-9A-Za-z]{12}[0-9]{2}|[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}\/[0-9A-Za-z]{4}-[0-9]{2})$/.test(valor)) return 'Informe o CNPJ completo, com ou sem pontuação (14 caracteres).';
+  if(campo.name==='segmento' && valor.length>150) return 'Informe um segmento com até 150 caracteres.';
+  return '';
+}
+function mostrarErro(campo,mensagem){
+  document.getElementById('erro-'+campo.name).textContent=mensagem;
+  if(mensagem) campo.setAttribute('aria-invalid','true');
+  else campo.removeAttribute('aria-invalid');
+}
+function validarPerfil(){
+  let primeiro;
+  for(const campo of campos){
+    const mensagem=mensagemCampo(campo);
+    mostrarErro(campo,mensagem);
+    if(mensagem && !primeiro) primeiro=campo;
+  }
+  if(primeiro) primeiro.focus();
+  return !primeiro;
+}
+for(const campo of campos){
+  const revisar=()=>{if(campo.hasAttribute('aria-invalid')) mostrarErro(campo,mensagemCampo(campo));};
+  campo.addEventListener('input',revisar);
+  campo.addEventListener('change',revisar);
+}
 function atualizarCanal(){
   const price=prices[plano];
   const teste=plano==='semanal';
   document.getElementById('prazo').textContent=teste?'Primeira semana grátis só por e-mail. Após 7 dias, cobrança automática de R$ 12 por semana.':'Seu cadastro será efetivado após a aprovação da primeira cobrança pelo Mercado Pago.';
+  checkoutNote.hidden=!teste;
   if(teste){
     channels.hidden=true;
     document.getElementById('resumo-preco').textContent='E-mail · 7 dias grátis';
@@ -116,7 +157,7 @@ function atualizarCanal(){
   const total=document.getElementById('combo-total');
   total.hidden=!interesse;
   total.style.display=interesse?'block':'none';
-  total.textContent=interesse?'Total com WhatsApp · '+price.total:'';
+  total.textContent=interesse?'Total futuro previsto com WhatsApp · '+price.total:'';
   document.getElementById('billing-info').hidden=!interesse;
   document.getElementById('resumo-preco').textContent='E-mail · '+price.base;
   form.querySelector('[type=submit]').textContent='Assinar e-mail por '+price.base;
@@ -127,10 +168,11 @@ for (const button of document.querySelectorAll("[data-plan]")) {
     plano = button.dataset.plan;
     document.querySelector("#profile-heading").textContent = "Perfil da empresa · Plano " + plano;
     status.textContent = "";
+    for(const campo of campos) mostrarErro(campo,'');
     channels.hidden=false;
     const price=prices[plano];
     document.getElementById('mail-label').textContent='Somente e-mail · '+price.base;
-    document.getElementById('wa-label').textContent='E-mail + WhatsApp (+ '+price.extra+')';
+    document.getElementById('wa-label').textContent='Tenho interesse no WhatsApp (ainda não disponível; adicional previsto de '+price.extra+')';
     form.elements.canal.value='email';
     atualizarCanal();
     dialog.showModal();
@@ -139,15 +181,20 @@ for (const button of document.querySelectorAll("[data-plan]")) {
 document.querySelector("#voltar").onclick = () => dialog.close();
 form.addEventListener("submit", async event => {
   event.preventDefault();
+  status.textContent = "";
+  if(!validarPerfil()) return;
   const submit = form.querySelector("[type=submit]");
   submit.disabled = true;
   const profile = Object.fromEntries(new FormData(form));
+  profile.email=profile.email.trim();
+  profile.segmento=profile.segmento.trim();
   profile.cnpj = profile.cnpj.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
   try {
     const response = await fetch("/api/perfil", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({...profile, plano, oferta: plano === 'semanal' ? '7dias' : undefined})
     });
+    if(response.status===400){status.textContent='Confira os dados do perfil e tente novamente.';return;}
     if (!response.ok) throw Error();
     const {checkout} = await response.json();
     location.assign(checkout);
@@ -171,12 +218,14 @@ const questionForm = document.getElementById("pergunta-form");
 const helpLog = document.getElementById("conversa");
 const helpStatus = document.getElementById("aviso-ia");
 const modelOptions = {expectedInputs:[{type:"text",languages:["pt"]}], expectedOutputs:[{type:"text",languages:["pt"]}]};
-const plansAnswer = "No plano semanal por e-mail, os primeiros 7 dias são grátis. Depois, a cobrança é automática, de R$ 12 por semana. O mensal custa R$ 40 por mês e o anual R$ 380 por ano. Todos incluem informativos por e-mail. Com WhatsApp, os totais previstos são R$ 14,92 por semana, R$ 52,65 por mês ou R$ 531,80 por ano. A contratação disponível é por e-mail.";
+const plansAnswer = "No plano semanal por e-mail, os primeiros 7 dias são grátis. Depois, a cobrança é automática, de R$ 12 por semana. O mensal custa R$ 40 por mês e o anual R$ 380 por ano. Todos incluem informativos por e-mail. O semanal é exclusivamente por e-mail. O WhatsApp é um adicional previsto nos planos mensal (total de R$ 52,65) e anual (total de R$ 531,80), mas ainda não está disponível. A contratação atual é somente por e-mail.";
 const signupAnswer = "Escolha um plano e preencha o perfil da empresa com e-mail, CNPJ, estado (UF), regime tributário e segmento. Depois, clique em “Continuar para o Mercado Pago”.";
-const supportContext = "Você é Vick, assistente da IA Colaborativa. Responda em português brasileiro. " + plansAnswer + " " + signupAnswer + " Os informativos tratam de assuntos tributários, contábeis e trabalhistas. Para questões pessoais, cancelamentos, confirmação de pagamento ou informações desconhecidas, indique o botão de atendimento no WhatsApp. Nunca peça dados pessoais no chat.";
+const cancelAnswer = "Você pode cancelar sem multa ou fidelidade. No app ou site do Mercado Pago, procure Assinaturas, selecione IA Colaborativa e confirme, se disponível. Se não tiver conta ou não encontrar a opção, solicite pelo WhatsApp de atendimento. Cancele antes do fim dos 7 dias para evitar a primeira cobrança. Os envios são interrompidos quando o cancelamento é confirmado. Para períodos já pagos, o atendimento orientará sobre o saldo do período e os direitos aplicáveis.";
+const supportContext = "Você é Vick, assistente da IA Colaborativa. Responda em português brasileiro. " + plansAnswer + " " + signupAnswer + " " + cancelAnswer + " Os informativos tratam de assuntos tributários, contábeis e trabalhistas. Para cancelamentos, explique os passos e também ofereça o atendimento no WhatsApp. Para questões pessoais, confirmação de pagamento ou informações desconhecidas, indique o botão de atendimento. Nunca peça dados pessoais no chat.";
 let helpSession;
 function localAnswer(question) {
   const q = question.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if (/cancel|encerrar|desistir|fidelidade|multa/.test(q)) return cancelAnswer;
   if (/whats|wpp/.test(q) && !/atendente|humano|cancel|estorno|reembolso|cobranca|nao recebi/.test(q)) return plansAnswer;
   if (/atendente|humano|cancel|estorno|reembolso|cobranca|ja paguei|paguei|nao recebi/.test(q)) return "Para verificar seu caso, toque em “Falar com um atendente no WhatsApp”, logo abaixo da conversa.";
   if (/gratis|grátis|teste|preco|valor|custa|quanto|plano|mensal|semanal|anual|barato/.test(q)) return plansAnswer;
